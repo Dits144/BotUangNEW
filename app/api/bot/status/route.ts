@@ -20,14 +20,15 @@ export async function GET(request: Request) {
   }
 
   try {
-    const paths = ["/status", "/api/status", "/health", "/api/health", "/"];
+    const path = "/api/status";
 
     for (const baseUrl of baseUrls) {
-      for (const path of paths) {
         try {
           const response = await fetch(
-            `${baseUrl}${path}${path === "/" ? "" : `?group_id=${encodeURIComponent(groupId)}`}`,
+            `${baseUrl}${path}?group_id=${encodeURIComponent(groupId)}`,
             {
+              cache: "no-store",
+              signal: AbortSignal.timeout(5000),
               headers: {
                 Authorization: `Bearer ${authToken}`,
                 "X-Group-Id": groupId,
@@ -41,23 +42,32 @@ export async function GET(request: Request) {
               .toLowerCase()
               .includes("not found");
 
-          if (!endpointMissing) {
+          if (endpointMissing) continue;
+          if (!response.ok) {
             return Response.json(
-              {
-                ok: response.ok,
-                status: response.ok ? "connected" : "disconnected",
-                message: response.ok ? "Bot Terhubung" : "Bot Tidak Terhubung",
-                source: path,
-                apiUrl: baseUrl,
-                ...data,
-              },
+              { ok: false, status: "api_error", message: "Status Bot Tidak Tersedia" },
               { status: 200 },
             );
           }
+          // Only the authenticated status endpoint can attest WhatsApp connectivity.
+          if (!["connected", "disconnected"].includes((data as { status?: string }).status ?? "")) {
+            continue;
+          }
+          const connected = (data as { status: string }).status === "connected";
+          return Response.json(
+            {
+              ...data,
+              ok: connected,
+              status: connected ? "connected" : "disconnected",
+              message: connected ? "Bot Terhubung" : "Bot Tidak Terhubung",
+              source: path,
+              apiUrl: baseUrl,
+            },
+            { status: 200 },
+          );
         } catch {
           continue;
         }
-      }
     }
 
     return Response.json(
