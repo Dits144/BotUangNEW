@@ -383,7 +383,7 @@ function getBotStatusDisplay(botStatus: BotStatus | null) {
     return { label: "Memeriksa koneksi...", tone: "checking" as const };
   }
 
-  if (botStatus.ok || botStatus.status === "connected") {
+  if (botStatus.status === "connected") {
     return { label: "Bot Terhubung", tone: "connected" as const };
   }
 
@@ -391,7 +391,7 @@ function getBotStatusDisplay(botStatus: BotStatus | null) {
     return { label: "Server Bot Tidak Dapat Dijangkau", tone: "unreachable" as const };
   }
 
-  if (botStatus.status === "configuration_error") {
+  if (botStatus.status === "configuration_error" || botStatus.status === "api_error") {
     return { label: "Status Bot Tidak Tersedia", tone: "configuration" as const };
   }
 
