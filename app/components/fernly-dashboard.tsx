@@ -1905,8 +1905,10 @@ function Brand({
                   {getCleanGroupName(group.group_name, group.group_id)}
                 </option>
               ))
-            ) : (
+            ) : groupId ? (
               <option value={groupId}>{getCleanGroupName(groupName, groupId)}</option>
+            ) : (
+              <option value="">Belum ada grup terhubung</option>
             )}
           </select>
           {groupId ? (

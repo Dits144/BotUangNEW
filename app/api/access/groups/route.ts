@@ -186,27 +186,7 @@ export async function GET(request: Request) {
     }
   }
 
-  if (platformRole === "owner" && admin) {
-    const rentals = await admin
-      .from("group_rentals")
-      .select("group_id, group_name, is_active, expire_at")
-      .order("is_active", { ascending: false })
-      .order("expire_at", { ascending: false })
-      .limit(100);
-
-    for (const rental of rentals.data ?? []) {
-      const existing = collected.get(rental.group_id);
-      collected.set(rental.group_id, {
-        group_id: rental.group_id,
-        group_name: rental.group_name ?? existing?.group_name ?? "Grup WhatsApp",
-        role: existing?.role ?? "owner",
-        is_active: rental.is_active,
-        expire_at: rental.expire_at,
-      });
-    }
-  }
-
-  // Fetch live groups from bot API (finance.sqlite + live Baileys)
+  // Fetch live groups from bot API (finance.sqlite + live Baileys) to enrich connected groups
   const botGroupsRes = await fetchBotOwnerResource("groups").catch(() => null);
   const botGroups = (
     botGroupsRes && botGroupsRes.ok && Array.isArray(botGroupsRes.data)
@@ -243,23 +223,6 @@ export async function GET(request: Request) {
     }
     if (botInfo?.expire_at) {
       row.expire_at = botInfo.expire_at;
-    }
-  }
-
-  // For owner role, also ensure all active bot groups are in collected
-  if (platformRole === "owner") {
-    for (const bg of botGroups) {
-      const gid = bg.group_id ?? bg.id;
-      if (!gid) continue;
-      const existing = collected.get(gid);
-      const name = bg.group_name ?? bg.name ?? existing?.group_name ?? "Grup WhatsApp";
-      collected.set(gid, {
-        group_id: gid,
-        group_name: name,
-        role: "owner",
-        is_active: typeof bg.is_active === "boolean" ? bg.is_active : true,
-        expire_at: bg.expire_at ?? existing?.expire_at ?? null,
-      });
     }
   }
 
