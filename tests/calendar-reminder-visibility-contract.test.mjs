@@ -13,5 +13,5 @@ test("calendar keeps reminders visible on dates that also contain holidays", () 
 test("reminder list can focus its date without squeezing the calendar at 1366px", () => {
   assert.match(dashboard, /function focusReminder\(reminder: Reminder\)/);
   assert.match(dashboard, /onClick=\{\(\) => focusReminder\(reminder\)\}/);
-  assert.match(dashboard, /xl:col-span-2 min-\[1440px\]:col-span-1/);
+  assert.match(dashboard, /lg:grid-cols-\[minmax\(0,1fr\)_320px\]/);
 });

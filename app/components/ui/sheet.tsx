@@ -34,5 +34,7 @@ export function SheetContent({
   );
 }
 
-export const SheetTitle = DialogPrimitive.Title;
+export function SheetTitle({ className, ...props }: DialogPrimitive.DialogTitleProps) {
+  return <DialogPrimitive.Title className={cn("text-lg font-semibold", className)} {...props} />;
+}
 export const SheetDescription = DialogPrimitive.Description;

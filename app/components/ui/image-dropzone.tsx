@@ -104,7 +104,7 @@ export function ImageDropzone({
           className="flex min-h-40 w-full flex-col items-center justify-center rounded-[14px] px-4 text-center transition hover:bg-[var(--panel)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--surface)]">
-            <ImageIcon className="h-5 w-5 text-emerald-500" />
+            <ImageIcon className="h-5 w-5 text-[var(--income)]" />
           </span>
           <span className="mt-3 font-semibold">{label}</span>
           <span className="mt-1 max-w-xs text-sm text-[var(--muted)]">

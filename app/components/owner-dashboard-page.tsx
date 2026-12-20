@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Clock3,
-  Database,
   ExternalLink,
   LogOut,
   Megaphone,
@@ -379,10 +378,7 @@ export function OwnerDashboardPage({
     <div className={embedded ? "space-y-4" : "mx-auto max-w-7xl px-4 py-5 md:px-8 md:py-8"}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <FadeUp variant="compact" delay={0.08}>
-            <p className="text-xs font-semibold uppercase text-emerald-500">Owner</p>
-          </FadeUp>
-          <RevealHeading className="mt-1 text-[28px] font-semibold leading-tight md:text-[34px]">
+          <RevealHeading className="text-2xl font-semibold leading-tight tracking-tight md:text-[28px]">
             Pusat Operasional
           </RevealHeading>
           <FadeUp variant="compact" delay={0.13}>
@@ -412,8 +408,9 @@ export function OwnerDashboardPage({
         <OwnerMetric label="Status bot" value={formatHealthStatus(health?.status)} icon={Server} />
       </StaggerContainer>
 
-      <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-        <Card className="overflow-hidden rounded-[18px]">
+      <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+        <div className="min-w-0 space-y-4">
+        <Card className="overflow-hidden rounded-[16px]">
           <div className="border-b border-[var(--line)] p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -455,11 +452,11 @@ export function OwnerDashboardPage({
                       <Clock3 className="h-4 w-4 shrink-0" />
                       <span>Berakhir {formatDate(group.expire_at ?? group.expired_at)}</span>
                     </div>
-                    <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:flex sm:justify-end">
                       <Button
                         size="sm"
-                        variant="danger"
-                        className="h-auto min-h-11 min-w-0 gap-1 px-1 text-[10px] sm:px-2 sm:text-xs"
+                        variant="ghost"
+                        className="text-[var(--expense)] hover:bg-[var(--expense-soft)] hover:text-[var(--expense)] sm:mr-auto h-auto min-h-11 min-w-0 gap-1 px-2 text-xs sm:flex-none sm:px-3 sm:text-sm"
                         disabled={busy === `remove-rental:${groupId}`}
                         onClick={() => removeRental(group)}
                       >
@@ -469,7 +466,7 @@ export function OwnerDashboardPage({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-auto min-h-11 min-w-0 gap-1 px-1 text-[10px] sm:px-2 sm:text-xs"
+                        className="h-auto min-h-11 min-w-0 gap-1 px-2 text-xs sm:flex-none sm:px-3 sm:text-sm"
                         disabled={busy === `reduce-rental:${groupId}`}
                         onClick={() => adjustRental(groupId, "reduce")}
                         title={`Kurangi ${Math.max(Number(days || 30), 1)} hari`}
@@ -479,7 +476,8 @@ export function OwnerDashboardPage({
                       </Button>
                       <Button
                         size="sm"
-                        className="h-auto min-h-11 min-w-0 gap-1 px-1 text-[10px] sm:px-2 sm:text-xs"
+                        variant="outline"
+                        className="h-auto min-h-11 min-w-0 gap-1 px-2 text-xs sm:flex-none sm:px-3 sm:text-sm"
                         disabled={busy === `add-rental:${groupId}`}
                         onClick={() => adjustRental(groupId, "add")}
                         title={`Tambah ${Math.max(Number(days || 30), 1)} hari`}
@@ -499,90 +497,7 @@ export function OwnerDashboardPage({
           </div>
         </Card>
 
-        <div className="space-y-4">
-          <Card className="rounded-[18px] p-4 sm:p-5">
-            <SectionTitle
-              icon={Power}
-              title="Atur Masa Sewa"
-              description="Aktifkan atau nonaktifkan akses grup terpilih."
-            />
-            <form
-              className="mt-4 space-y-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                submitRental(true);
-              }}
-            >
-              <label className="block text-sm font-medium">
-                Group ID
-                <Input
-                  className="mt-2"
-                  value={targetGroupId}
-                  onChange={(event) => setTargetGroupId(event.target.value)}
-                  placeholder="120363xxx@g.us"
-                  required
-                />
-              </label>
-              <label className="block text-sm font-medium">
-                Durasi sewa
-                <div className="relative mt-2">
-                  <Input
-                    className="pr-14"
-                    value={days}
-                    onChange={(event) => setDays(event.target.value)}
-                    type="number"
-                    inputMode="numeric"
-                    min="1"
-                    placeholder="30"
-                  />
-                  <span className="pointer-events-none absolute right-3 top-3 text-sm text-[var(--muted)]">hari</span>
-                </div>
-              </label>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Button disabled={busy === "activate"}>
-                  {busy === "activate" ? "Memproses..." : "Aktifkan"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy === "deactivate"}
-                  onClick={() => submitRental(false)}
-                >
-                  {busy === "deactivate" ? "Memproses..." : "Nonaktifkan"}
-                </Button>
-              </div>
-            </form>
-          </Card>
-
-          <Card className="rounded-[18px] p-4 sm:p-5">
-            <SectionTitle
-              icon={QrCode}
-              title="QRIS Perpanjangan"
-              description="Gambar ini ditampilkan kepada admin saat mengajukan perpanjangan."
-            />
-            <form className="mt-4 space-y-3" onSubmit={saveQris}>
-              <ImageDropzone
-                label="Upload QRIS Owner"
-                description="Tarik gambar ke sini atau pilih dari perangkat."
-                file={qrisFile}
-                previewUrl={qrisPreviewUrl}
-                disabled={busy === "qris"}
-                onFileChange={setQrisFile}
-                onClear={() => {
-                  setQrisUrl("");
-                  setQrisPreviewUrl("");
-                }}
-              />
-              <Button className="w-full" disabled={busy === "qris"}>
-                {busy === "qris" ? "Menyimpan..." : "Simpan QRIS"}
-              </Button>
-            </form>
-          </Card>
-        </div>
-      </section>
-
-      <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]">
-        <Card className="overflow-hidden rounded-[18px]">
+        <Card className="overflow-hidden rounded-[16px]">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] p-4 sm:p-5">
             <div>
               <h2 className="font-semibold">Permintaan Perpanjangan</h2>
@@ -648,8 +563,80 @@ export function OwnerDashboardPage({
           </div>
         </Card>
 
+        <Card className="rounded-[16px] p-4 sm:p-5">
+          <SectionTitle
+            icon={Server}
+            title="Kesehatan Server"
+            description="Kondisi layanan bot dan database saat data terakhir diperbarui."
+          />
+          <dl className="mt-4 grid gap-x-6 sm:grid-cols-2">
+            <InfoRow label="Waktu server" value={health?.server_time ?? "-"} />
+            <InfoRow label="CPU" value={`${health?.cpu_percent ?? 0}%`} />
+            <InfoRow label="RAM" value={`${health?.ram_used_mb ?? 0} MB / ${health?.ram_total_gb ?? 0} GB`} />
+            <InfoRow label="Uptime" value={formatUptime(health?.uptime_seconds)} />
+            <InfoRow label="Database" value={health?.database_status ?? "-"} />
+            <InfoRow label="Ukuran database" value={`${dbStats?.database_size_kb ?? 0} KB`} />
+            <InfoRow label="Bot" value={formatHealthStatus(health?.status)} />
+          </dl>
+        </Card>
+        </div>
+
         <div className="space-y-4">
-          <Card className="rounded-[18px] p-4 sm:p-5">
+          <Card className="rounded-[16px] p-4 sm:p-5">
+            <SectionTitle
+              icon={Power}
+              title="Atur Masa Sewa"
+              description="Aktifkan atau nonaktifkan akses grup terpilih."
+            />
+            <form
+              className="mt-4 space-y-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submitRental(true);
+              }}
+            >
+              <label className="block text-sm font-medium">
+                ID grup
+                <Input
+                  className="mt-2"
+                  value={targetGroupId}
+                  onChange={(event) => setTargetGroupId(event.target.value)}
+                  placeholder="120363xxx@g.us"
+                  required
+                />
+              </label>
+              <label className="block text-sm font-medium">
+                Durasi sewa
+                <div className="relative mt-2">
+                  <Input
+                    className="pr-14"
+                    value={days}
+                    onChange={(event) => setDays(event.target.value)}
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    placeholder="30"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-3 text-sm text-[var(--muted)]">hari</span>
+                </div>
+              </label>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <Button disabled={busy === "activate"}>
+                  {busy === "activate" ? "Memproses..." : "Aktifkan"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy === "deactivate"}
+                  onClick={() => submitRental(false)}
+                >
+                  {busy === "deactivate" ? "Memproses..." : "Nonaktifkan"}
+                </Button>
+              </div>
+            </form>
+          </Card>
+
+          <Card className="rounded-[16px] p-4 sm:p-5">
             <SectionTitle
               icon={Megaphone}
               title="Broadcast"
@@ -687,35 +674,32 @@ export function OwnerDashboardPage({
               </Button>
             </form>
           </Card>
-        </div>
-      </section>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-        <Card className="rounded-[18px] p-4 sm:p-5">
-          <SectionTitle
-            icon={Server}
-            title="Kesehatan Server"
-            description="Kondisi layanan bot dan database saat data terakhir diperbarui."
-          />
-          <dl className="mt-4 grid gap-x-6 sm:grid-cols-2">
-            <InfoRow label="Waktu server" value={health?.server_time ?? "-"} />
-            <InfoRow label="CPU" value={`${health?.cpu_percent ?? 0}%`} />
-            <InfoRow label="RAM" value={`${health?.ram_used_mb ?? 0} MB / ${health?.ram_total_gb ?? 0} GB`} />
-            <InfoRow label="Uptime" value={formatUptime(health?.uptime_seconds)} />
-            <InfoRow label="Database" value={health?.database_status ?? "-"} />
-            <InfoRow label="Bot" value={formatHealthStatus(health?.status)} />
-          </dl>
-        </Card>
-        <Card className="rounded-[18px] border-transparent bg-[var(--primary)] p-5 text-white shadow-[var(--primary-shadow)]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/10">
-            <Database className="h-5 w-5 text-emerald-300" />
-          </div>
-          <p className="mt-5 text-sm text-emerald-100/70">Penggunaan database</p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums">
-            {dbStats?.database_size_kb ?? 0} KB
-          </p>
-          <p className="mt-2 text-sm text-emerald-100/70">SQLite BotUang</p>
-        </Card>
+          <Card className="rounded-[16px] p-4 sm:p-5">
+            <SectionTitle
+              icon={QrCode}
+              title="QRIS Perpanjangan"
+              description="Gambar ini ditampilkan kepada admin saat mengajukan perpanjangan."
+            />
+            <form className="mt-4 space-y-3" onSubmit={saveQris}>
+              <ImageDropzone
+                label="Unggah QRIS"
+                description="Tarik gambar ke sini atau pilih dari perangkat."
+                file={qrisFile}
+                previewUrl={qrisPreviewUrl}
+                disabled={busy === "qris"}
+                onFileChange={setQrisFile}
+                onClear={() => {
+                  setQrisUrl("");
+                  setQrisPreviewUrl("");
+                }}
+              />
+              <Button className="w-full" disabled={busy === "qris"}>
+                {busy === "qris" ? "Menyimpan..." : "Simpan QRIS"}
+              </Button>
+            </form>
+          </Card>
+        </div>
       </section>
 
       <p className="px-1 text-xs leading-5 text-[var(--muted)]">
@@ -749,8 +733,8 @@ function OwnerMetric({
   return (
     <Card
       className={cn(
-        "min-w-0 rounded-[18px] p-3.5 sm:p-4",
-        primary ? "border-transparent bg-[var(--primary)] text-white shadow-[var(--primary-shadow)]" : "",
+        "min-w-0 rounded-[16px] p-3.5 sm:p-4",
+        primary ? "border-transparent bg-[var(--hero)] text-white" : "",
       )}
     >
       <div className="flex items-start justify-between gap-2 sm:gap-3">
@@ -764,9 +748,9 @@ function OwnerMetric({
               primary
                 ? "h-5 w-5 text-emerald-100"
                 : tone === "income"
-                ? "h-5 w-5 text-emerald-500"
+                ? "h-5 w-5 text-[var(--income)]"
                 : tone === "warning"
-                  ? "h-5 w-5 text-amber-400"
+                  ? "h-5 w-5 text-[var(--warning)]"
                   : "h-5 w-5 text-[var(--muted)]"
             }
           />
@@ -804,7 +788,7 @@ function SectionTitle({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--panel)] text-emerald-500">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--panel)] text-[var(--income)]">
         <Icon className="h-5 w-5" />
       </span>
       <div>

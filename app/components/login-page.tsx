@@ -334,7 +334,7 @@ export function LoginPage() {
             <Link href="/" className="mb-8 flex w-fit items-center gap-3 lg:hidden">
               <Image src="/botuang-mark.svg" alt="" width={40} height={40} className="h-10 w-10" />
               <span className="font-semibold">
-                Bot<span className="text-emerald-500">Uang</span>
+                Bot<span className="text-[var(--income)]">Uang</span>
               </span>
             </Link>
 
@@ -366,7 +366,7 @@ export function LoginPage() {
 
             {verificationEmail ? (
               <div className="mt-5 rounded-[14px] border border-emerald-300/20 bg-emerald-400/8 p-4 text-sm">
-                <p className="font-semibold text-emerald-500">Periksa email kamu</p>
+                <p className="font-semibold text-[var(--income)]">Periksa email kamu</p>
                 <p className="mt-1 text-[var(--muted)]">
                   Kami mengirim link verifikasi ke {verificationEmail}.
                 </p>
@@ -374,7 +374,7 @@ export function LoginPage() {
                   type="button"
                   onClick={resendVerification}
                   disabled={resendingVerification}
-                  className="mt-3 min-h-11 font-semibold text-emerald-500 underline-offset-4 hover:underline disabled:opacity-50"
+                  className="mt-3 min-h-11 font-semibold text-[var(--income)] underline-offset-4 hover:underline disabled:opacity-50"
                 >
                   {resendingVerification ? "Mengirim ulang..." : "Kirim ulang email verifikasi"}
                 </button>
@@ -395,8 +395,8 @@ export function LoginPage() {
                   className={cn(
                     "font-semibold",
                     confirmationStatus.tone === "success"
-                      ? "text-emerald-500"
-                      : "text-rose-500",
+                      ? "text-[var(--income)]"
+                      : "text-[var(--expense)]",
                   )}
                 >
                   {confirmationStatus.tone === "success"
@@ -438,7 +438,7 @@ export function LoginPage() {
                 type="email"
                 value={email}
                 onChange={setEmail}
-                placeholder="dits144@gmail.com"
+                placeholder="nama@email.com"
                 autoComplete="email"
                 required
               />
@@ -496,7 +496,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setMode(mode === "register" ? "login" : "register")}
-                className="font-semibold text-emerald-500 underline-offset-4 hover:underline"
+                className="font-semibold text-[var(--income)] underline-offset-4 hover:underline"
               >
                 {mode === "register" ? "Login" : "Register"}
               </button>
@@ -504,10 +504,10 @@ export function LoginPage() {
 
             <footer className="mt-6 flex items-center justify-between text-xs text-[var(--muted)]">
               <Link href="/connect" className="transition hover:text-[var(--foreground)]">
-                Connect Group
+                Hubungkan grup
               </Link>
               <Link href="/" className="transition hover:text-[var(--foreground)]">
-                Back Home
+                Ke beranda
               </Link>
             </footer>
           </div>
@@ -558,7 +558,7 @@ function PasswordRule({
   children: ReactNode;
 }) {
   return (
-    <p className={cn("flex items-center gap-2", passed ? "text-emerald-500" : "")}>
+    <p className={cn("flex items-center gap-2", passed ? "text-[var(--income)]" : "")}>
       <span
         className={cn(
           "flex h-4 w-4 items-center justify-center rounded-full border",

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Ikuti tema yang dipilih di dashboard, bukan tema sistem. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root,
 :root[data-theme="light"] {
   --background: #e9ebe9;
@@ -9,13 +12,18 @@
   --card: #fdfdfc;
   --panel: #eef1ee;
   --line: #e3e7e4;
-  --muted: #646d67;
+  --muted: #5a635d;
   --muted-2: #8d9790;
   --primary: #0d3a23;
   --primary-hover: #155a37;
   --primary-soft: #e3f2e9;
   --income: #1d7347;
-  --expense: #c23b3b;
+  --expense: #b93434;
+  --expense-soft: #fbeaea;
+  --hero: #0d3a23;
+  --button: #17603b;
+  --button-hover: #124d2f;
+  --hero-hover: #124a2e;
   --warning: #b06d0a;
   --chart-grid: rgba(19, 26, 21, 0.08);
   --soft-shadow: 0 1px 2px rgba(19, 26, 21, 0.04), 0 8px 24px -12px rgba(19, 26, 21, 0.1);
@@ -39,7 +47,12 @@
   --primary-hover: #3ca776;
   --primary-soft: rgba(45, 147, 100, 0.14);
   --income: #5dbd8b;
-  --expense: #fb7185;
+  --expense: #fb8a98;
+  --expense-soft: rgba(251, 113, 133, 0.12);
+  --hero: #14523a;
+  --button: #1f7a50;
+  --button-hover: #258a5c;
+  --hero-hover: #186146;
   --warning: #f4b860;
   --chart-grid: rgba(255, 255, 255, 0.08);
   --soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 10px 28px -16px rgba(0, 0, 0, 0.55);
@@ -82,23 +95,11 @@ body {
 }
 
 button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button,
 a,
 input,
 textarea,
 select {
   -webkit-tap-highlight-color: transparent;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
 }
 
 ::selection {
@@ -126,6 +127,15 @@ a {
 .fernly-control:focus-visible {
   outline: 0;
   box-shadow: var(--focus-ring);
+}
+
+/* Safari iOS memperbesar halaman bila huruf input di bawah 16px. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* === Fernly Core Design System === */
@@ -377,9 +387,8 @@ a {
 
 .fernly-col {
   border-radius: var(--r-md);
-  min-height: 420px;
-  background: color-mix(in srgb, var(--card) 55%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
+  min-height: 240px;
+  background: var(--panel);
   display: flex;
   flex-direction: column;
   padding: 14px;

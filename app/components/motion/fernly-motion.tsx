@@ -10,10 +10,10 @@ const power3Out = (value: number) => 1 - Math.pow(1 - value, 3);
 const power4Out = (value: number) => 1 - Math.pow(1 - value, 4);
 
 const revealConfig = {
-  card: { y: 36, scale: 0.985, duration: 0.85 },
-  task: { y: 28, scale: 0.985, duration: 0.85 },
-  content: { y: 12, scale: 1, duration: 0.55 },
-  compact: { y: 10, scale: 1, duration: 0.55 },
+  card: { y: 8, scale: 1, duration: 0.3 },
+  task: { y: 8, scale: 1, duration: 0.3 },
+  content: { y: 6, scale: 1, duration: 0.25 },
+  compact: { y: 6, scale: 1, duration: 0.25 },
 } satisfies Record<RevealVariant, { y: number; scale: number; duration: number }>;
 
 export function FadeUp({
@@ -93,6 +93,7 @@ export function StaggerContainer({
     >
       {Children.map(children, (child) => (
         <motion.div
+          className="min-w-0"
           data-fernly-exit=""
           data-fernly-reveal={variant}
           variants={{
@@ -146,8 +147,8 @@ export function RevealHeading({
                 initial={{ y: "115%" }}
                 animate={{ y: 0 }}
                 transition={{
-                  duration: reduceMotion ? 0 : 0.85,
-                  delay: reduceMotion ? 0 : delay + index * 0.024,
+                  duration: reduceMotion ? 0 : 0.35,
+                  delay: reduceMotion ? 0 : delay + index * 0.008,
                   ease: power4Out,
                 }}
               >

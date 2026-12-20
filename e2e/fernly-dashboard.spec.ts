@@ -75,12 +75,12 @@ test("Fernly shell navigates without reload and renders real empty states", asyn
 
   const navigationEntries = [
     ["Transaksi", "Transaksi"],
-    ["Analytics", "Analytics"],
-    ["Tasks", "Tasks"],
+    ["Analitik", "Analitik"],
+    ["Tugas", "Tugas"],
     ["Kalender", "Kalender"],
-    ["Team", "Anggota"],
-    ["Otomasi", "Command"],
-    ["Pengaturan", "Settings"],
+    ["Anggota", "Anggota"],
+    ["Otomasi", "Otomasi"],
+    ["Pengaturan", "Pengaturan"],
     ["Bantuan", "Bantuan"],
   ] as const;
 
@@ -104,19 +104,24 @@ test("Settings matches the Fernly tab structure on desktop and mobile", async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/preview-dashboard#overview");
-    await page.getByRole("button", { name: "Buka profil dan pengaturan" }).click();
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-    await page.getByRole("tab", { name: "Profile", exact: true }).click();
-    await expect(page.getByRole("tab", { name: "Profile", exact: true })).toHaveAttribute(
+    if (viewport.width < 640) {
+      await page.getByRole("link", { name: "Menu", exact: true }).click();
+      await page.getByRole("dialog").getByRole("link", { name: "Pengaturan", exact: true }).click();
+    } else {
+      await page.getByRole("button", { name: "Buka profil dan pengaturan" }).click();
+    }
+    await expect(page.getByRole("heading", { name: "Pengaturan", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Profil", exact: true }).click();
+    await expect(page.getByRole("tab", { name: "Profil", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
 
-    await page.getByRole("tab", { name: "Notifications", exact: true }).click();
+    await page.getByRole("tab", { name: "Notifikasi", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Notifications", exact: true }),
+      page.getByRole("heading", { name: "Notifikasi", exact: true }),
     ).toBeVisible();
-    const taskSwitch = page.getByRole("switch", { name: "Task assigned to me" });
+    const taskSwitch = page.getByRole("switch", { name: "Tugas untuk saya" });
     const previousSwitchState = await taskSwitch.getAttribute("aria-checked");
     await taskSwitch.click();
     await expect(taskSwitch).toHaveAttribute(
@@ -124,11 +129,11 @@ test("Settings matches the Fernly tab structure on desktop and mobile", async ({
       previousSwitchState === "true" ? "false" : "true",
     );
 
-    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
-    await page.getByText("Dark", { exact: true }).click();
+    await page.getByRole("tab", { name: "Tampilan", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Tampilan", exact: true })).toBeVisible();
+    await page.getByText("Gelap", { exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByText("Monday", { exact: true }).click();
+    await page.getByText("Senin", { exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem("botuang.week-start")))
       .toBe("monday");
@@ -172,6 +177,8 @@ test("Fernly view motion progresses from reveal to rest", async ({ page }, testI
   await expect(page.getByRole("heading", { name: "Ringkasan", exact: true })).toBeVisible();
   await page.waitForTimeout(1_100);
   await page.clock.install();
+  // Jam dibekukan agar sampel animasi tidak bergantung pada kecepatan mesin.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
 
   await page.getByRole("link", { name: "Transaksi", exact: true }).first().click();
   const heading = page.getByRole("heading", { name: "Transaksi", exact: true }).first();
@@ -248,7 +255,7 @@ test("Fernly motion respects reduced motion", async ({ page }) => {
 
 test("financial analytics, Kanban, and calendar expose the Fernly structures", async ({ page }, testInfo) => {
   await page.goto("/preview-dashboard#reports");
-  await expect(page.getByRole("heading", { name: "Analytics", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Analitik", exact: true })).toBeVisible();
   for (const label of ["Total Pemasukan", "Total Pengeluaran", "Saldo Periode", "Jumlah Transaksi"]) {
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   }
@@ -263,22 +270,20 @@ test("financial analytics, Kanban, and calendar expose the Fernly structures", a
   await page.screenshot({ path: `test-results/analytics-${testInfo.project.name}.png`, fullPage: true });
 
   await page.goto("/preview-dashboard#todos");
-  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
-  for (const label of ["To do", "In progress", "In review", "Done"]) {
+  await expect(page.getByRole("heading", { name: "Tugas", exact: true })).toBeVisible();
+  for (const label of ["Belum mulai", "Dikerjakan", "Ditinjau", "Selesai"]) {
     await expect(page.getByRole("heading", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.locator(".fernly-col")).toHaveCount(4);
-  await expect(page.getByRole("button", { name: "New Task", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Due this week", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tugas Baru", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Minggu ini", exact: true })).toBeVisible();
   await page.waitForTimeout(1_100);
   await page.screenshot({ path: `test-results/tasks-${testInfo.project.name}.png`, fullPage: true });
 
   await page.goto("/preview-dashboard#reminders");
   await expect(page.getByRole("heading", { name: "Kalender", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Reminder \(/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Hari Libur \(/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Task \(/ })).toBeVisible();
-  await expect(page.getByText("Tanggal merah", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daftar Pengingat", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hari Libur Mendatang", exact: true })).toBeVisible();
   await page.waitForTimeout(1_100);
   await page.screenshot({ path: `test-results/calendar-${testInfo.project.name}.png`, fullPage: true });
 });

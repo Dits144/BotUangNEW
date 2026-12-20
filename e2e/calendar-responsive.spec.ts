@@ -13,7 +13,7 @@ for (const viewport of [
 
     await page.setViewportSize(viewport);
     await page.goto("/preview-dashboard", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Buka Kalender", exact: true }).click();
+    await page.getByRole("button", { name: "Buka kalender", exact: true }).click();
 
     await expect(page.getByRole("heading", { name: "Kalender", exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);

@@ -27,10 +27,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
-  CircleDollarSign,
   Clock,
   CloudSun,
-  ClipboardCheck,
   Download,
   Flag,
   Home,
@@ -62,6 +60,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   Cell,
   CartesianGrid,
   Pie,
@@ -90,7 +90,6 @@ import {
 import { Badge } from "./ui/badge";
 import { AiThinkingOrbAndInput } from "./ui/ai-thinking-orb-and-input";
 import { Button } from "./ui/button";
-import { Card } from "./ui/card";
 import { ImageDropzone } from "./ui/image-dropzone";
 import { Input, Textarea } from "./ui/input";
 import {
@@ -302,10 +301,10 @@ const DASHBOARD_SYNCED_SENDER_ID = "dashboard_synced";
 const navItems = [
   { key: "overview", label: "Ringkasan", href: "/dashboard/#overview", icon: Home },
   { key: "transactions", label: "Transaksi", href: "/dashboard/#transactions", icon: WalletCards },
-  { key: "reports", label: "Analytics", href: "/dashboard/#reports", icon: ChartNoAxesCombined },
-  { key: "todos", label: "Tasks", href: "/dashboard/#todos", icon: ListTodo },
+  { key: "reports", label: "Analitik", href: "/dashboard/#reports", icon: ChartNoAxesCombined },
+  { key: "todos", label: "Tugas", href: "/dashboard/#todos", icon: ListTodo },
   { key: "reminders", label: "Kalender", href: "/dashboard/#reminders", icon: CalendarClock },
-  { key: "participants", label: "Team", href: "/dashboard/#participants", icon: Users },
+  { key: "participants", label: "Anggota", href: "/dashboard/#participants", icon: Users },
   { key: "commands", label: "Otomasi", href: "/dashboard/#commands", icon: Bot },
   { key: "settings", label: "Pengaturan", href: "/dashboard/#settings", icon: Settings },
   { key: "help", label: "Bantuan", href: "/dashboard/#help", icon: BookOpen },
@@ -1317,6 +1316,17 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
   }, [dashboardNotificationPreferences.rentalUpdates, days, groupId, rental?.expire_at]);
   const notificationCount = rentalExpiryAlert ? 1 : 0;
   const botStatusDisplay = getBotStatusDisplay(botStatus);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const visibleNavItems =
     role === "owner"
       ? navItems
@@ -1342,15 +1352,14 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
   return (
     <main className="min-h-screen bg-[var(--background)] p-2.5 text-[var(--foreground)] lg:p-3">
       <ShellEntrance className="flex min-h-[calc(100vh-20px)] gap-3 lg:min-h-[calc(100vh-24px)]">
-        <aside className="sticky top-3 hidden h-[calc(100vh-24px)] w-[252px] shrink-0 overflow-y-auto rounded-[26px] bg-[var(--sidebar)] px-4 py-5 xl:block">
+        <aside className="sticky top-3 hidden h-[calc(100vh-24px)] w-[252px] shrink-0 overflow-y-auto rounded-[26px] bg-[var(--sidebar)] px-4 py-5 xl:flex xl:flex-col">
           <Brand
             groupId={groupId}
             groupName={groupName}
             groups={groups}
-            botStatus={botStatus}
             onSelectGroup={selectGroup}
           />
-          <nav className="mt-6 space-y-5">
+          <nav className="mt-5 space-y-4">
             {navGroups.map((group) => {
               const items = group.items
                 .map((key) => getNavItem(key))
@@ -1359,10 +1368,10 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
               if (!items.length) return null;
               return (
                 <div key={group.label}>
-                  <p className="px-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  <p className="px-3 text-xs font-medium text-[var(--muted)]">
                     {group.label}
                   </p>
-                  <div className="mt-2 grid gap-1">
+                  <div className="mt-1 grid gap-0.5">
                     {items.map((item) => (
                       <NavLink
                         key={item.key}
@@ -1379,8 +1388,8 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
           </nav>
         </aside>
 
-        <div className="min-w-0 flex-1 pb-24 xl:pb-0">
-          <header className="sticky top-2 z-30 flex min-h-[68px] items-center rounded-[22px] bg-[var(--surface)]/96 px-3 backdrop-blur-xl md:top-3 md:min-h-[70px] md:rounded-[26px] md:px-4">
+        <div className="min-w-0 flex-1 pb-2.5 xl:pb-0">
+          <header className="sticky top-2 z-30 flex min-h-[68px] items-center rounded-[22px] bg-[var(--surface)]/96 px-2 backdrop-blur-xl md:top-3 md:min-h-[70px] md:rounded-[26px] md:px-4">
             <div className="flex w-full items-center justify-between gap-2.5 md:gap-3">
               <Button
                 variant="ghost"
@@ -1408,7 +1417,7 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                       <SheetTrigger asChild>
                         <button
                           type="button"
-                          className="inline-flex max-w-[210px] items-center gap-1 truncate rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-0.5 text-xs font-semibold text-[var(--foreground)] shadow-xs transition hover:bg-[var(--panel)] active:scale-[0.98]"
+                          className="inline-flex min-h-8 min-w-0 max-w-[240px] items-center gap-1 rounded-[8px] px-1 text-sm font-semibold text-[var(--foreground)] transition hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
                           aria-label="Pilih grup aktif"
                         >
                           <span className="truncate">{displayGroupName(groupName, groupId)}</span>
@@ -1471,7 +1480,7 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                                     </span>
                                   )}
                                   {isSelected ? (
-                                    <Check className="h-4 w-4 text-emerald-500" />
+                                    <Check className="h-4 w-4 text-[var(--income)]" />
                                   ) : null}
                                 </div>
                               </button>
@@ -1496,18 +1505,22 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                     </p>
                   )}
                 </div>
-                <p className="truncate text-base font-semibold sm:text-lg">
+                <p className="truncate pl-3.5 text-xs text-[var(--muted)]">
                   {visibleNavItems.find((item) => item.key === activeSection)?.label}
                 </p>
               </div>
-              <div className="hidden min-w-[280px] max-w-[390px] flex-1 items-center rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-3 shadow-[var(--soft-shadow)] xl:flex">
+              <div className="hidden min-w-[280px] max-w-[390px] flex-1 items-center rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 focus-within:border-[var(--income)] xl:flex">
                 <Search className="h-4 w-4 text-[var(--muted)]" />
                 <input
+                  ref={searchInputRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Cari transaksi, anggota, catatan..."
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") navigateDashboardSection("transactions");
+                  }}
+                  placeholder="Cari transaksi atau pengirim"
                   className="h-10 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-[var(--muted)]"
-                  aria-label="Cari data dashboard"
+                  aria-label="Cari transaksi"
                 />
                 <kbd className="rounded-[7px] border border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-[10px] font-semibold text-[var(--muted)]">
                   Ctrl K
@@ -1517,7 +1530,7 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                 <button
                   type="button"
                   onClick={() => toast.info(botStatusDisplay.label)}
-                  className="hidden min-h-11 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 text-xs font-semibold transition hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--income)] lg:flex"
+                  className="hidden min-h-11 items-center gap-2 rounded-[12px] px-3 text-xs text-[var(--muted)] font-semibold transition hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--income)] lg:flex"
                   aria-label={`Status bot: ${botStatusDisplay.label}`}
                 >
                   <span
@@ -1535,10 +1548,10 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                 <Sheet open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                   <SheetTrigger asChild>
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon"
                       aria-label={`Notifikasi${notificationCount ? `, ${notificationCount} baru` : ""}`}
-                      className="relative inline-flex rounded-full"
+                      className="relative"
                     >
                       <motion.span
                         className="flex items-center justify-center"
@@ -1614,42 +1627,46 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                   </SheetContent>
                 </Sheet>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
                   onClick={toggleTheme}
                   aria-label="Ganti tema"
-                  className="rounded-full"
                 >
                   {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                 </Button>
-                {groupId && !["owner", "overview", "transactions", "reports", "calculator", "help"].includes(activeSection) ? (
+                {groupId && activeSection !== "owner" ? (
                   <>
-                    <span className="sm:hidden">
-                      <TransactionSheet
-                        compact
-                        groupId={groupId}
-                        sessionToken={sessionToken}
-                        botApiUrl={botApiUrl}
-                        onSaved={() => loadData(groupId, sessionToken, botApiUrl, { silent: true })}
-                      />
-                    </span>
-                    <span className="hidden sm:inline-flex">
-                      <TransactionSheet
-                        groupId={groupId}
-                        sessionToken={sessionToken}
-                        botApiUrl={botApiUrl}
-                        onSaved={() => loadData(groupId, sessionToken, botApiUrl, { silent: true })}
-                      />
-                    </span>
+                    <CalculatorSheet
+                      trigger={
+                        <Button variant="ghost" size="icon" className="hidden xl:inline-flex" aria-label="Buka kalkulator" title="Kalkulator">
+                          <Calculator className="h-5 w-5" />
+                        </Button>
+                      }
+                    />
+                    <AiAssistantSheet
+                      groupId={groupId}
+                      groupName={groupName}
+                      sessionToken={sessionToken}
+                      botApiUrl={botApiUrl}
+                      summary={summary}
+                      transactions={transactions}
+                      onSaved={() => loadData(groupId, sessionToken, botApiUrl, { silent: true })}
+                      trigger={
+                        <Button variant="secondary" className="hidden px-3.5 xl:inline-flex" aria-label="Buka asisten AI BotUang">
+                          <Sparkles className="h-4 w-4 text-[var(--income)]" />
+                          Tanya AI
+                        </Button>
+                      }
+                    />
                   </>
                 ) : null}
                 <button
                   type="button"
                   onClick={() => navigateDashboardSection("settings")}
-                  className="hidden min-h-11 items-center gap-3 rounded-[14px] bg-[var(--card)] p-1.5 text-left shadow-[var(--soft-shadow)] transition hover:bg-[var(--panel)] sm:flex xl:pr-3"
+                  className="hidden min-h-11 items-center gap-2.5 rounded-[12px] p-1.5 text-left transition hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] sm:flex xl:pr-3"
                   aria-label="Buka profil dan pengaturan"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f5c5ac] text-xs font-bold text-[#4d3124]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-xs font-bold text-[var(--income)]">
                     {getUserInitials(currentUser)}
                   </span>
                   <div className="hidden min-w-0 xl:block">
@@ -1788,26 +1805,12 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
               {activeSection === "owner" ? <OwnerDashboardPage embedded preview={preview} /> : null}
             </FernlyPage>
           </AnimatePresence>
-          {groupId && activeSection !== "owner" ? (
-            <>
-              <CalculatorBubble />
-              <AiCommandBar
-                groupId={groupId}
-                groupName={groupName}
-                sessionToken={sessionToken}
-                botApiUrl={botApiUrl}
-                summary={summary}
-                transactions={transactions}
-                onSaved={() => loadData(groupId, sessionToken, botApiUrl, { silent: true })}
-              />
-            </>
-          ) : null}
         </div>
       </ShellEntrance>
 
       <MobileNav
         section={activeSection}
-        role={role}
+        onOpenMenu={() => setMenuOpen(true)}
         groupId={groupId}
         groupName={groupName}
         summary={summary}
@@ -1819,10 +1822,10 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
       />
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent>
-          <SheetTitle>Menu BotUang</SheetTitle>
+          <SheetTitle className="text-lg font-semibold">Menu</SheetTitle>
           <div className="mt-5 flex items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--panel)] p-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-emerald-500 text-sm font-bold text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--primary-soft)] text-sm font-bold text-[var(--income)]">
                 {getUserInitials(currentUser)}
               </span>
               <div className="min-w-0">
@@ -1838,7 +1841,7 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
-          <div className="mt-5 grid gap-2">
+          <div className="mt-4 grid gap-1">
             {visibleNavItems.map((item) => (
               <NavLink
                 key={item.key}
@@ -1848,6 +1851,19 @@ export function FernlyDashboard({ preview = false }: { preview?: boolean }) {
                 onNavigate={() => navigateDashboardSection(item.key)}
               />
             ))}
+            {groupId ? (
+              <CalculatorSheet
+                trigger={
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-medium text-[var(--muted)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
+                  >
+                    <Calculator className="h-4 w-4" />
+                    Kalkulator
+                  </button>
+                }
+              />
+            ) : null}
           </div>
         </SheetContent>
       </Sheet>
@@ -1859,16 +1875,13 @@ function Brand({
   groupId,
   groupName,
   groups,
-  botStatus,
   onSelectGroup,
 }: {
   groupId: string;
   groupName: string;
   groups: AccessibleGroup[];
-  botStatus: BotStatus | null;
   onSelectGroup: (group: AccessibleGroup) => void;
 }) {
-  const statusDisplay = getBotStatusDisplay(botStatus);
   return (
     <div>
       <div className="flex items-center gap-3">
@@ -1879,13 +1892,11 @@ function Brand({
           <p className="font-semibold leading-tight">
             Bot<span className="text-[var(--income)]">Uang</span>
           </p>
-          <p className="truncate text-sm text-[var(--muted)]">
-            {displayGroupName(groupName, groupId)}
-          </p>
+          <p className="truncate text-xs text-[var(--muted)]">Kas grup WhatsApp</p>
         </div>
       </div>
       <div className="mt-5">
-        <label className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+        <label className="px-1 text-xs font-medium text-[var(--muted)]">
           Grup aktif
           <select
             value={groupId}
@@ -1895,7 +1906,8 @@ function Brand({
               );
               if (selected) onSelectGroup(selected);
             }}
-            className="mt-2 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-sm font-medium text-[var(--foreground)] outline-none focus-visible:shadow-[var(--focus-ring)]"
+            title={groupId ? `ID grup: ${groupId}` : undefined}
+            className="mt-1.5 min-h-11 w-full truncate rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-sm font-semibold text-[var(--foreground)] outline-none focus-visible:shadow-[var(--focus-ring)]"
             disabled={!groups.length}
             aria-label="Pilih grup aktif"
           >
@@ -1911,34 +1923,14 @@ function Brand({
               <option value="">Belum ada grup terhubung</option>
             )}
           </select>
-          {groupId ? (
-            <span className="mt-1 block break-all text-[11px] font-medium normal-case tracking-normal text-[var(--muted)]">
-              ID: {groupId}
-            </span>
-          ) : null}
         </label>
         <Link
           href="/connect"
-          className="mt-2 block text-sm font-semibold text-[var(--income)] hover:text-[var(--primary-hover)]"
+          className="mt-1 inline-flex min-h-9 items-center gap-1.5 rounded-[8px] px-1 text-[13px] font-semibold text-[var(--income)] hover:underline"
         >
-          + Hubungkan grup
+          <Plus className="h-3.5 w-3.5" />
+          Hubungkan grup
         </Link>
-      </div>
-      <div className="mt-5 rounded-[16px] bg-[var(--card)] p-3 shadow-[var(--soft-shadow)]">
-        <p className="text-xs text-[var(--muted)]">Status Bot</p>
-        <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
-          <span
-            className={cn(
-              "h-2.5 w-2.5 rounded-full",
-              statusDisplay.tone === "checking"
-                ? "bg-amber-400"
-                : statusDisplay.tone === "connected"
-                  ? "bg-emerald-400"
-                  : "bg-rose-400",
-            )}
-          />
-          {statusDisplay.label}
-        </p>
       </div>
     </div>
   );
@@ -1960,16 +1952,16 @@ function NavLink({
     <Link
       href={href ?? item.href}
       prefetch
+      aria-current={active ? "page" : undefined}
       onClick={(event) => {
         if (!onNavigate) return;
         event.preventDefault();
         onNavigate();
       }}
       className={cn(
-        "relative flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
-        "before:absolute before:-left-4 before:top-2 before:h-7 before:w-1 before:rounded-r-md before:bg-transparent before:transition-colors",
+        "flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] xl:min-h-10",
         active
-          ? "font-semibold text-[var(--foreground)] before:bg-[var(--income)]"
+          ? "bg-[var(--primary-soft)] font-semibold text-[var(--income)]"
           : "font-medium text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--foreground)]",
       )}
     >
@@ -1981,7 +1973,7 @@ function NavLink({
 
 function MobileNav({
   section,
-  role,
+  onOpenMenu,
   groupId,
   groupName,
   summary,
@@ -1992,7 +1984,7 @@ function MobileNav({
   onNavigate,
 }: {
   section: DashboardSection;
-  role: "admin" | "owner";
+  onOpenMenu: () => void;
   groupId: string;
   groupName: string;
   summary: { income: number; expense: number; balance: number };
@@ -2002,12 +1994,11 @@ function MobileNav({
   onSaved: () => void;
   onNavigate?: (section: DashboardSection) => void;
 }) {
-  const menuHref = role === "owner" ? sectionHref("owner") : sectionHref("settings");
   const items = [
-    { key: "overview" as const, label: "Home", href: sectionHref("overview"), icon: Home },
+    { key: "overview" as const, label: "Ringkasan", href: sectionHref("overview"), icon: Home },
     { key: "transactions" as const, label: "Transaksi", href: sectionHref("transactions"), icon: WalletCards },
-    { key: "todos" as const, label: "Aktivitas", href: sectionHref("todos"), icon: ListTodo },
-    { key: "menu" as const, label: "Menu", href: menuHref, icon: MoreHorizontal },
+    { key: "todos" as const, label: "Tugas", href: sectionHref("todos"), icon: ListTodo },
+    { key: "menu" as const, label: "Menu", href: sectionHref("settings"), icon: MoreHorizontal },
   ];
 
   return (
@@ -2026,14 +2017,14 @@ function MobileNav({
                 onNavigate?.(item.key as DashboardSection);
               }}
               className={cn(
-                "flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-[12px] text-[11px] font-semibold transition",
+                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs font-medium transition",
                 active
                   ? "bg-[var(--primary-soft)] text-[var(--income)]"
                   : "text-[var(--muted)] active:bg-[var(--panel)]",
               )}
               aria-label={item.label}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-5 w-5" />
               <span className="max-w-full truncate">{item.label}</span>
             </Link>
           );
@@ -2055,7 +2046,7 @@ function MobileNav({
                   aria-label="Buka BotUang AI"
                 >
                   <Sparkles className="h-5 w-5" />
-                  <span className="text-[10px] font-bold leading-none">AI</span>
+                  <span className="text-xs font-semibold leading-none">AI</span>
                 </button>
               }
             />
@@ -2067,13 +2058,10 @@ function MobileNav({
         </div>
         {items.slice(2).map((item) => {
           const Icon = item.icon;
-          const targetSection = item.key === "menu"
-            ? role === "owner" ? "owner" : "settings"
-            : item.key;
           const active =
             item.key === "todos"
-              ? section === "todos" || section === "reminders" || section === "commands"
-              : section === "settings" || section === "participants" || section === "owner";
+              ? section === "todos"
+              : !["overview", "transactions", "todos"].includes(section);
           return (
             <Link
               key={item.key}
@@ -2081,17 +2069,18 @@ function MobileNav({
               prefetch
               onClick={(event) => {
                 event.preventDefault();
-                onNavigate?.(targetSection);
+                if (item.key === "menu") onOpenMenu();
+                else onNavigate?.(item.key);
               }}
               className={cn(
-                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-[11px] font-semibold transition",
+                "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] text-xs font-medium transition",
                 active
                   ? "bg-[var(--primary-soft)] text-[var(--income)]"
                   : "text-[var(--muted)] active:bg-[var(--panel)]",
               )}
               aria-label={item.label}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-5 w-5" />
               <span className="max-w-full truncate">{item.label}</span>
             </Link>
           );
@@ -2104,7 +2093,7 @@ function MobileNav({
 function NoGroupsEmptyState() {
   return (
     <div className="mx-auto flex min-h-[62vh] max-w-xl flex-col items-center justify-center text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-[16px] border border-emerald-300/20 bg-emerald-400/10 text-emerald-400">
+      <div className="flex h-14 w-14 items-center justify-center rounded-[16px] border border-emerald-300/20 bg-emerald-400/10 text-[var(--income)]">
         <MessageCircle className="h-7 w-7" />
       </div>
       <h1 className="mt-5 text-2xl font-semibold">Belum Ada Grup</h1>
@@ -2150,110 +2139,72 @@ function Overview({
   onNavigate: (section: DashboardSection) => void;
   onSaved: () => void;
 }) {
-  const reduceMotion = useReducedMotion();
-  const openTodos = todos.filter((todo) => !todo.is_done).slice(0, 5);
-  const taskStages = todos.map((todo) =>
-    todo.is_done ? "done" : parseTaskDetails(todo.todo_text).stage,
-  );
-  const doneTodoCount = taskStages.filter((stage) => stage === "done").length;
-  const inProgressTodoCount = taskStages.filter(
-    (stage) => stage === "in_progress" || stage === "in_review",
+  const openTodos = todos
+    .map((todo) => ({ todo, details: parseTaskDetails(todo.todo_text) }))
+    .filter(({ todo, details }) => !todo.is_done && details.stage !== "done")
+    .slice(0, 4);
+  const doneTodoCount = todos.filter(
+    (todo) => todo.is_done || parseTaskDetails(todo.todo_text).stage === "done",
   ).length;
-  const pendingTodoCount = taskStages.filter((stage) => stage === "todo").length;
   const todoProgress = todos.length
     ? Math.round((doneTodoCount / todos.length) * 100)
     : 0;
-  const progressGaugeData = todos.length
-    ? [
-        { key: "completed", value: doneTodoCount, fill: "#218352" },
-        { key: "in-progress", value: inProgressTodoCount, fill: "#073F28" },
-        { key: "pending", value: pendingTodoCount, fill: "url(#project-pending-pattern)" },
-      ].filter((item) => item.value > 0)
-    : [{ key: "empty", value: 1, fill: "var(--line)" }];
-  const nextReminders = reminders.slice(0, 3);
-  const [trackerSeconds, setTrackerSeconds] = useState(0);
-  const [trackerRunning, setTrackerRunning] = useState(false);
-
-  useEffect(() => {
-    if (!trackerRunning) return;
-    const interval = window.setInterval(() => {
-      setTrackerSeconds((seconds) => seconds + 1);
-    }, 1_000);
-    return () => window.clearInterval(interval);
-  }, [trackerRunning]);
-
-  const trackerTime = [
-    Math.floor(trackerSeconds / 3_600),
-    Math.floor((trackerSeconds % 3_600) / 60),
-    trackerSeconds % 60,
-  ]
-    .map((value) => String(value).padStart(2, "0"))
-    .join(":");
+  const recentTransactions = [...transactions]
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, 6);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <RevealHeading className="text-[28px] font-semibold leading-tight tracking-normal md:text-[34px]">
-            Ringkasan
-          </RevealHeading>
-          <FadeUp variant="compact" delay={0.08}>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Ringkasan keuangan {displayGroupName(groupName, groupId)}
-            </p>
-          </FadeUp>
-        </div>
-        {groupId ? (
-          <FadeUp variant="compact" delay={0.13}>
-            <TransactionSheet
-              groupId={groupId}
-              sessionToken={sessionToken}
-              botApiUrl={botApiUrl}
-              onSaved={onSaved}
-            />
-          </FadeUp>
+      <PageIntro
+        title="Ringkasan"
+        description={`Kondisi kas ${displayGroupName(groupName, groupId)}`}
+        action={groupId ? (
+          <TransactionSheet
+            groupId={groupId}
+            sessionToken={sessionToken}
+            botApiUrl={botApiUrl}
+            onSaved={onSaved}
+          />
         ) : null}
-      </div>
+      />
 
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <FadeUp className="col-span-2 sm:col-span-1" variant="card" delay={0.1}>
-          <MetricCard label="Saldo Kas" value={summary.balance} icon={WalletCards} tone="neutral" primary loading={loading} onClick={() => onNavigate("transactions")} />
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-[1.4fr_1fr_1fr]" aria-label="Posisi kas">
+        <FadeUp className="col-span-2 xl:col-span-1" variant="card">
+          <MetricCard label="Saldo kas" value={summary.balance} icon={WalletCards} tone="neutral" primary caption={`${transactions.length} transaksi tercatat`} loading={loading} onClick={() => onNavigate("transactions")} />
         </FadeUp>
-        <FadeUp variant="card" delay={0.17}>
-          <MetricCard label="Pemasukan" value={summary.income} icon={CircleDollarSign} tone="income" loading={loading} onClick={() => onNavigate("transactions")} />
+        <FadeUp variant="card" delay={0.04}>
+          <MetricCard label="Pemasukan" value={summary.income} icon={ArrowDownRight} tone="income" caption="Total kas masuk" loading={loading} onClick={() => onNavigate("transactions")} />
         </FadeUp>
-        <FadeUp variant="card" delay={0.24}>
-          <MetricCard label="Pengeluaran" value={summary.expense} icon={WalletCards} tone="expense" loading={loading} onClick={() => onNavigate("transactions")} />
-        </FadeUp>
-        <FadeUp className="col-span-2 sm:col-span-1" variant="card" delay={0.31}>
-          <CountMetricCard label="Transaksi" value={transactions.length} description="pada grup aktif" loading={loading} onClick={() => onNavigate("transactions")} />
+        <FadeUp variant="card" delay={0.08}>
+          <MetricCard label="Pengeluaran" value={summary.expense} icon={ArrowUpRight} tone="expense" caption="Total kas keluar" loading={loading} onClick={() => onNavigate("transactions")} />
         </FadeUp>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-12">
-        <DashboardPanel className="self-start xl:col-span-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <DashboardPanel className="flex min-w-0 flex-col">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <div>
-              <h2 className="text-[17px] font-semibold">Arus Kas Bulanan</h2>
-              <p className="text-xs text-[var(--muted)]">Pergerakan kas masuk dan keluar grup</p>
+              <h2 className="text-base font-semibold">Arus kas bulanan</h2>
+              <p className="mt-0.5 text-sm text-[var(--muted)]">Kas masuk dan keluar per bulan</p>
             </div>
-            <span className="hidden text-xs font-medium text-[var(--muted)] sm:inline">
-              8 periode
-            </span>
+            <div className="flex gap-4 text-xs text-[var(--muted)]">
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[var(--income)]" />Masuk</span>
+              <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[var(--expense)]" />Keluar</span>
+            </div>
           </div>
           {loading && !monthlyChart.length ? (
             <Skeleton className="h-64" />
           ) : monthlyChart.length ? (
-            <div className="h-64">
+            <div className="h-64 xl:h-auto xl:min-h-64 xl:flex-1">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyChart}>
+                <BarChart data={monthlyChart} barGap={4} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-                  <XAxis dataKey="label" stroke="var(--muted)" fontSize={12} />
-                  <YAxis stroke="var(--muted)" fontSize={12} tickFormatter={(value) => `${Number(value) / 1000}k`} />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Area type="monotone" dataKey="income" stroke="#10B981" fill="#10B981" fillOpacity={0.18} />
-                  <Area type="monotone" dataKey="expense" stroke="#F43F5E" fill="#F43F5E" fillOpacity={0.12} />
-                </AreaChart>
+                  <XAxis dataKey="label" stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} width={52} tickFormatter={(value) => formatCompactRupiah(Number(value))} />
+                  <Tooltip cursor={{ fill: "var(--chart-grid)" }} content={<ChartTooltip />} />
+                  <Bar dataKey="income" fill="var(--income)" radius={[5, 5, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="expense" fill="var(--expense)" radius={[5, 5, 0, 0]} maxBarSize={36} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
@@ -2261,182 +2212,186 @@ function Overview({
           )}
         </DashboardPanel>
 
-        <DashboardPanel className="flex min-h-[300px] flex-col xl:col-span-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[17px] font-semibold">Pengingat</h2>
-            <Badge tone="muted">{reminders.length} aktif</Badge>
-          </div>
-          {nextReminders.length ? (
-            <div className="mt-5">
-              <p className="text-lg font-semibold leading-snug">{nextReminders[0].remind_text}</p>
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                <CalendarClock className="h-3.5 w-3.5" />
-                {nextReminders[0].remind_type}: {nextReminders[0].remind_value}
-              </p>
-            </div>
+        <DashboardPanel className="min-w-0">
+          <PanelHeader title="Transaksi terbaru" actionLabel="Lihat semua" onAction={() => onNavigate("transactions")} />
+          {loading && !recentTransactions.length ? (
+            <div className="mt-3 space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
+          ) : recentTransactions.length ? (
+            <ul className="mt-2 divide-y divide-[var(--line)]">
+              {recentTransactions.map((item) => (
+                <li key={item.id} className="flex items-center gap-3 py-2.5">
+                  <TransactionIcon type={item.type} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{item.note || "Transaksi"}</p>
+                    <p className="truncate text-xs text-[var(--muted)]">
+                      {formatDate(item.created_at)} · {item.sender_name || "WhatsApp"}
+                    </p>
+                  </div>
+                  <TransactionAmount item={item} />
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="mt-6 text-sm text-[var(--muted)]">Belum ada pengingat terjadwal.</p>
+            <EmptyState title="Belum ada transaksi" description="Catat transaksi pertama dari tombol di atas atau lewat WhatsApp." />
           )}
-          <Button className="mt-auto w-full" variant="outline" onClick={() => onNavigate("reminders")}>
-            Buka Kalender
-          </Button>
         </DashboardPanel>
-
-        <div className="grid gap-4 xl:col-span-3">
-          <DashboardPanel>
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
-              <h2 className="text-base font-semibold">Proyek</h2>
-              <Button
-                type="button"
-                size="sm"
-                className="h-9 gap-1.5 px-3.5 text-xs font-semibold"
-                onClick={() => onNavigate("todos")}
-              >
-                <Plus className="h-4 w-4" />
-                New
-              </Button>
-            </div>
-            <div className="mt-3 space-y-2.5">
-              {openTodos.length ? openTodos.map((todo) => (
-                <button key={todo.id} type="button" onClick={() => onNavigate("todos")} className="flex min-h-9 w-full items-center gap-2.5 text-left text-sm">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--income)]" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{parseTaskDetails(todo.todo_text).title}</span>
-                </button>
-              )) : (
-                <p className="py-4 text-center text-xs text-[var(--muted)]">Belum ada proyek aktif</p>
-              )}
-            </div>
-          </DashboardPanel>
-
-          <FadeUp variant="card" delay={0.2}>
-            <div className="fernly-tracker">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-base font-semibold text-white">Time Tracker</h2>
-                <Clock className="h-4 w-4 text-white/70" />
-              </div>
-              <p className="my-auto py-4 text-center text-[clamp(30px,3vw,40px)] font-bold tabular-nums text-white">
-                {trackerTime}
-              </p>
-              <div className="flex items-center justify-center gap-2">
-                <button type="button" onClick={() => setTrackerRunning((value) => !value)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[var(--primary)] transition hover:scale-105 active:scale-95" aria-label={trackerRunning ? "Jeda tracker" : "Mulai tracker"}>
-                  {trackerRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                </button>
-                <button type="button" onClick={() => { setTrackerRunning(false); setTrackerSeconds(0); }} className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-500 text-white transition hover:scale-105 active:scale-95" aria-label="Reset tracker">
-                  <Square className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </FadeUp>
-        </div>
       </section>
 
-      <section className="grid items-stretch gap-4 lg:grid-cols-2">
-        <DashboardPanel>
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
-            <div>
-              <h2 className="text-[17px] font-semibold">Anggota Grup</h2>
-              <p className="text-xs text-[var(--muted)]">Anggota yang tersinkron dari grup aktif</p>
+      <section className="grid gap-4 lg:grid-cols-3">
+        <DashboardPanel className="min-w-0">
+          <PanelHeader title="Pengingat" actionLabel="Buka kalender" onAction={() => onNavigate("reminders")} />
+          {reminders.length ? (
+            <ul className="mt-2 divide-y divide-[var(--line)]">
+              {reminders.slice(0, 4).map((reminder) => (
+                <li key={reminder.id} className="py-2.5">
+                  <p className="truncate text-sm font-medium">{reminder.remind_text}</p>
+                  <p className="mt-0.5 text-xs text-[var(--muted)]">
+                    {describeReminderSchedule(reminder)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-[var(--muted)]">Belum ada pengingat terjadwal.</p>
+          )}
+        </DashboardPanel>
+
+        <DashboardPanel className="min-w-0">
+          <PanelHeader title="Tugas" actionLabel="Buka tugas" onAction={() => onNavigate("todos")} />
+          {todos.length ? (
+            <div className="mt-3">
+              <div className="flex items-baseline justify-between text-xs text-[var(--muted)]">
+                <span>{doneTodoCount} dari {todos.length} selesai</span>
+                <span className="font-semibold text-[var(--foreground)]">{todoProgress}%</span>
+              </div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--panel)]" role="progressbar" aria-label="Progres tugas" aria-valuenow={todoProgress} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-[var(--income)]" style={{ width: `${todoProgress}%` }} />
+              </div>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              className="h-9 gap-1.5 px-3.5 text-xs font-semibold"
-              onClick={() => onNavigate("participants")}
-            >
-              <Plus className="h-4 w-4" />
-              Add
-            </Button>
-          </div>
+          ) : null}
+          {openTodos.length ? (
+            <ul className="mt-2 divide-y divide-[var(--line)]">
+              {openTodos.map(({ todo, details }) => (
+                <li key={todo.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="truncate text-sm font-medium">{details.title}</span>
+                  <span className="shrink-0 text-xs text-[var(--muted)]">{details.due ? formatTaskDue(details.due) : ""}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-[var(--muted)]">
+              {todos.length ? "Semua tugas sudah selesai." : "Belum ada tugas."}
+            </p>
+          )}
+        </DashboardPanel>
+
+        <DashboardPanel className="min-w-0">
+          <PanelHeader title="Anggota" actionLabel="Kelola" onAction={() => onNavigate("participants")} />
           {loading && !participants.length ? (
-            <div className="mt-4 space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
+            <div className="mt-3 space-y-2"><Skeleton className="h-10" /><Skeleton className="h-10" /></div>
           ) : participants.length ? (
-            <div className="mt-3 divide-y divide-[var(--line)]">
-              {participants.slice(0, 5).map((participant) => {
+            <ul className="mt-2 divide-y divide-[var(--line)]">
+              {participants.slice(0, 4).map((participant) => {
                 const roleValue = String(participant.data?.role ?? "user").toLowerCase();
-                const roleLabel = roleValue === "owner" ? "Owner" : roleValue === "admin" ? "Admin" : "User";
                 const initials = participant.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
                 return (
-                  <div key={participant.id} className="flex min-h-14 items-center gap-3 py-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--panel)] text-xs font-bold">{initials || "U"}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{participant.name}</p>
-                      <p className="text-xs text-[var(--muted)]">{roleLabel}</p>
-                    </div>
-                    <Badge tone={roleValue === "owner" || roleValue === "admin" ? "income" : "muted"}>{roleLabel}</Badge>
-                  </div>
+                  <li key={participant.id} className="flex items-center gap-3 py-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--panel)] text-xs font-semibold">{initials || "U"}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{participant.name}</span>
+                    <span className="text-xs text-[var(--muted)]">
+                      {roleValue === "owner" ? "Owner" : roleValue === "admin" ? "Admin" : "Anggota"}
+                    </span>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           ) : (
             <p className="py-8 text-center text-sm text-[var(--muted)]">Belum ada anggota yang tersinkron.</p>
           )}
         </DashboardPanel>
-
-        <DashboardPanel className="flex min-h-[320px] flex-col p-4 sm:p-5">
-          <div>
-            <h2 className="text-[20px] font-semibold">Progres Proyek</h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">Status penyelesaian task grup</p>
-          </div>
-          <div className="relative mx-auto mt-2 h-[190px] w-full max-w-[340px]" aria-label={`${todoProgress}% proyek selesai`}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <defs>
-                  <pattern
-                    id="project-pending-pattern"
-                    width="8"
-                    height="8"
-                    patternUnits="userSpaceOnUse"
-                    patternTransform="rotate(45)"
-                  >
-                    <rect width="8" height="8" fill="var(--surface)" />
-                    <rect width="3" height="8" fill="#9AA69F" />
-                  </pattern>
-                </defs>
-                <Pie
-                  data={progressGaugeData}
-                  dataKey="value"
-                  nameKey="key"
-                  cx="50%"
-                  cy="62%"
-                  startAngle={205}
-                  endAngle={-25}
-                  innerRadius="63%"
-                  outerRadius="92%"
-                  paddingAngle={todos.length ? 2 : 0}
-                  cornerRadius={10}
-                  stroke="none"
-                  isAnimationActive={!reduceMotion}
-                  animationDuration={650}
-                >
-                  {progressGaugeData.map((entry) => (
-                    <Cell key={entry.key} fill={entry.fill} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-x-0 top-[48%] text-center">
-              <p className="text-[clamp(42px,6vw,64px)] font-semibold leading-none tabular-nums">{todoProgress}%</p>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                {todos.length ? `${doneTodoCount} dari ${todos.length} task selesai` : "Belum ada task"}
-              </p>
-            </div>
-          </div>
-          <div className="mt-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--muted)]">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-[#218352]" />
-              Selesai ({doneTodoCount})
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-[#073F28]" />
-              Berjalan ({inProgressTodoCount})
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-[var(--line)] bg-[repeating-linear-gradient(45deg,#9AA69F_0_2px,transparent_2px_5px)]" />
-              Pending ({pendingTodoCount})
-            </span>
-          </div>
-        </DashboardPanel>
       </section>
+    </div>
+  );
+}
+
+function PanelHeader({
+  title,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-base font-semibold">{title}</h2>
+      <button
+        type="button"
+        onClick={onAction}
+        className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[10px] px-2 text-sm font-medium text-[var(--income)] transition-colors hover:bg-[var(--primary-soft)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
+      >
+        {actionLabel}
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function TransactionIcon({ type }: { type: Transaction["type"] }) {
+  const Icon = type === "income" ? ArrowDownRight : ArrowUpRight;
+  return (
+    <span
+      className={cn(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
+        type === "income"
+          ? "bg-[var(--primary-soft)] text-[var(--income)]"
+          : "bg-[var(--expense-soft)] text-[var(--expense)]",
+      )}
+      aria-hidden="true"
+    >
+      <Icon className="h-4 w-4" />
+    </span>
+  );
+}
+
+function TransactionAmount({ item }: { item: Transaction }) {
+  return (
+    <p
+      className={cn(
+        "shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums",
+        item.type === "income" ? "text-[var(--income)]" : "text-[var(--expense)]",
+      )}
+    >
+      {item.type === "income" ? "+" : "-"}{formatRupiah(item.amount)}
+    </p>
+  );
+}
+
+function TimeTracker() {
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = window.setInterval(() => setSeconds((value) => value + 1), 1_000);
+    return () => window.clearInterval(interval);
+  }, [running]);
+
+  const time = [Math.floor(seconds / 3_600), Math.floor((seconds % 3_600) / 60), seconds % 60]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+
+  return (
+    <div className="flex min-h-11 items-center gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--card)] pl-3 pr-1" role="group" aria-label="Pencatat waktu">
+      <Clock className="h-4 w-4 text-[var(--muted)]" />
+      <span className="px-1.5 text-sm font-semibold tabular-nums">{time}</span>
+      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setRunning((value) => !value)} aria-label={running ? "Jeda tracker" : "Mulai tracker"}>
+        {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+      </Button>
+      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => { setRunning(false); setSeconds(0); }} aria-label="Reset tracker">
+        <Square className="h-3.5 w-3.5" />
+      </Button>
     </div>
   );
 }
@@ -2496,15 +2451,15 @@ function TransactionsPage({
         ) : null}
       />
 
-      <section className="grid gap-3 md:grid-cols-3">
-        <CompactMoneyStat label="Pemasukan filter" value={income} tone="income" loading={loading} />
-        <CompactMoneyStat label="Pengeluaran filter" value={expense} tone="expense" loading={loading} />
-        <div className="rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
-          <p className="text-xs font-medium text-[var(--muted)]">Saldo filter</p>
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Total sesuai filter">
+        <CompactMoneyStat label="Pemasukan" value={income} tone="income" loading={loading} />
+        <CompactMoneyStat label="Pengeluaran" value={expense} tone="expense" loading={loading} />
+        <div className="@container order-first col-span-2 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4 md:order-none md:col-span-1">
+          <p className="text-xs font-medium text-[var(--muted)]">Selisih</p>
           {loading ? (
             <Skeleton className="mt-2 h-6 w-28" />
           ) : (
-            <p className="mt-1 font-mono text-base font-semibold tabular-nums">
+            <p className="mt-1 text-[clamp(14px,11.5cqi,18px)] font-semibold tabular-nums">
               {formatRupiah(income - expense)}
             </p>
           )}
@@ -2512,20 +2467,20 @@ function TransactionsPage({
       </section>
 
       <DashboardPanel>
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide">Daftar Transaksi</h2>
+            <h2 className="text-base font-semibold">Daftar transaksi</h2>
             <p className="text-sm text-[var(--muted)]">
-              Cari, edit, hapus, atau ekspor transaksi grup.
+              {transactions.length} transaksi sesuai filter
             </p>
           </div>
           <Button variant="outline" onClick={onExport} disabled={!transactions.length}>
             <Download className="h-4 w-4" />
-            Export CSV
+            Ekspor CSV
           </Button>
         </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_150px_150px]">
-          <label className="relative">
+        <div className="mt-4 grid grid-cols-2 items-end gap-3 xl:grid-cols-[minmax(0,1fr)_auto_160px_160px]">
+          <label className="relative col-span-2 xl:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[var(--muted)]" />
             <Input
               className="pl-9"
@@ -2538,8 +2493,14 @@ function TransactionsPage({
             value={transactionTypeFilter}
             onChange={setTransactionTypeFilter}
           />
-          <Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
-          <Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+          <label className="min-w-0 text-xs font-medium text-[var(--muted)]">
+            Dari tanggal
+            <Input className="mt-1 px-2 sm:px-3" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+          </label>
+          <label className="min-w-0 text-xs font-medium text-[var(--muted)]">
+            Sampai tanggal
+            <Input className="mt-1 px-2 sm:px-3" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+          </label>
         </div>
         <TransactionsView
           groupId={groupId}
@@ -2604,13 +2565,13 @@ function ReportsPage({
     anchor.download = `botuang-analytics-${rangeDays}d.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
-    toast.success("Analytics diekspor ke CSV.");
+    toast.success("Analitik diekspor ke CSV.");
   }
 
   return (
     <div className="space-y-4">
       <PageIntro
-        title="Analytics"
+        title="Analitik"
         description="Bagaimana arus kas bergerak dan ke mana pengeluaran digunakan."
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -2624,17 +2585,17 @@ function ReportsPage({
                   className={cn(
                     "min-h-9 rounded-[8px] px-3 text-xs font-semibold transition",
                     rangeDays === days
-                      ? "bg-[#0D3A23] text-white"
+                      ? "bg-[var(--primary-soft)] text-[var(--income)]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]",
                   )}
                 >
-                  {days}D
+                  {days} hari
                 </button>
               ))}
             </div>
             <Button variant="outline" onClick={exportAnalytics} disabled={!analytics.current.count}>
               <Download className="h-4 w-4" />
-              Export CSV
+              Ekspor CSV
             </Button>
           </div>
         }
@@ -2685,7 +2646,7 @@ function ReportsPage({
       </StaggerContainer>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <DashboardPanel>
+        <DashboardPanel className="flex min-w-0 flex-col">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="font-semibold">Arus Kas</h2>
@@ -2694,21 +2655,21 @@ function ReportsPage({
               </p>
             </div>
             <div className="flex flex-wrap gap-3 text-xs text-[var(--muted)]">
-              <span className="flex items-center gap-1.5"><i className="h-[3px] w-4 rounded-full bg-emerald-500" />Periode ini</span>
+              <span className="flex items-center gap-1.5"><i className="h-[3px] w-4 rounded-full bg-[var(--income)]" />Periode ini</span>
               <span className="flex items-center gap-1.5"><i className="h-px w-4 border-t border-dashed border-zinc-400" />Sebelumnya</span>
             </div>
           </div>
           {loading ? (
             <Skeleton className="h-72" />
           ) : analytics.current.count ? (
-            <div className="h-72">
+            <div className="h-72 xl:h-auto xl:min-h-72 xl:flex-1">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendData}>
                   <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                   <XAxis dataKey="label" stroke="var(--muted)" fontSize={11} minTickGap={28} />
                   <YAxis stroke="var(--muted)" fontSize={11} tickFormatter={formatCompactRupiah} width={54} />
                   <Tooltip content={<ChartTooltip />} />
-                  <Area type="monotone" dataKey="cashflow" stroke="#10B981" fill="#10B981" fillOpacity={0.16} strokeWidth={2.5} />
+                  <Area type="monotone" dataKey="cashflow" stroke="var(--income)" fill="var(--income)" fillOpacity={0.14} strokeWidth={2.5} />
                   <Area type="monotone" dataKey="previousCashflow" stroke="#94A3B8" strokeDasharray="5 5" fillOpacity={0} strokeWidth={1.6} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -2731,7 +2692,7 @@ function ReportsPage({
             </div>
             <div className="shrink-0 text-right">
               <p className="font-mono text-lg font-semibold tabular-nums">{formatRupiah(analytics.current.expense)}</p>
-              <p className="text-[10px] text-[var(--muted)]">tercatat · {rangeDays}d</p>
+              <p className="text-[10px] text-[var(--muted)]">{rangeDays} hari terakhir</p>
             </div>
           </div>
           {loading ? (
@@ -2786,7 +2747,7 @@ function ReportsPage({
               </div>
               <p className="mt-3 rounded-[12px] bg-[var(--panel)] p-3 text-xs text-[var(--muted)]">
                 Pengeluaran terbesar: <strong className="text-[var(--foreground)]">{analytics.categories[0].name}</strong>{" "}
-                sebesar <strong className="font-mono text-rose-500 tabular-nums">{formatRupiah(analytics.categories[0].amount)}</strong>.
+                sebesar <strong className="font-mono text-[var(--expense)] tabular-nums">{formatRupiah(analytics.categories[0].amount)}</strong>.
               </p>
             </>
           ) : (
@@ -2891,27 +2852,27 @@ function AnalyticsKpi({
 }) {
   const change = calculatePeriodChange(current, previous);
   const improved = change === null || (lowerIsBetter ? change <= 0 : change >= 0);
-  const stroke = tone === "income" ? "#10B981" : tone === "expense" ? "#F43F5E" : "#64748B";
+  const stroke = tone === "income" ? "var(--income)" : tone === "expense" ? "var(--expense)" : "var(--muted)";
   const chartData = points.map((point, index) => ({ index, value: point }));
 
   return (
-    <div className="flex min-h-[168px] flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
+    <div className="@container flex h-full min-h-[148px] flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
       <p className="text-sm font-medium text-[var(--muted)]">{label}</p>
       {loading ? (
         <Skeleton className="mt-3 h-8 w-32" />
       ) : (
-        <p className="mt-2 truncate font-mono text-2xl font-semibold tabular-nums sm:text-3xl">{value}</p>
+        <p className="mt-2 text-[clamp(14px,11.5cqi,28px)] font-semibold tabular-nums">{value}</p>
       )}
-      <div className="mt-2 flex min-h-5 items-center gap-1 text-[11px]">
+      <div className="mt-2 flex min-h-5 items-center gap-1 whitespace-nowrap text-xs">
         {change === null ? (
           <span className="text-[var(--muted)]">Belum ada periode pembanding</span>
         ) : (
           <>
-            <span className={cn("inline-flex items-center gap-0.5 font-semibold", improved ? "text-emerald-500" : "text-rose-500")}>
+            <span className={cn("inline-flex items-center gap-0.5 font-semibold", improved ? "text-[var(--income)]" : "text-[var(--expense)]")}>
               {change >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
-              {Math.abs(change).toFixed(1)}%
+              {Math.abs(change).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%
             </span>
-            <span className="text-[var(--muted)]">vs previous {rangeDays}d</span>
+            <span className="text-[var(--muted)]">vs sebelumnya</span>
           </>
         )}
       </div>
@@ -3133,9 +3094,9 @@ function calculatePeriodChange(current: number, previous: number) {
 
 function formatCompactRupiah(value: number) {
   const absolute = Math.abs(Number(value));
-  if (absolute >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}M`;
-  if (absolute >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}jt`;
-  if (absolute >= 1_000) return `${Math.round(value / 1_000)}k`;
+  if (absolute >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
+  if (absolute >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(".", ",")} jt`;
+  if (absolute >= 1_000) return `${Math.round(value / 1_000)} rb`;
   return String(value);
 }
 
@@ -3174,7 +3135,7 @@ function DashboardPanel({
       as="section"
       variant="card"
       className={cn(
-        "rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]",
+        "rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4",
         className,
       )}
     >
@@ -3197,7 +3158,7 @@ function TransactionTypeSegment({
   ];
 
   return (
-    <div className="grid min-h-11 grid-cols-3 rounded-[12px] border border-[var(--line)] bg-[var(--panel)] p-1 text-xs font-semibold md:w-[214px]">
+    <div className="col-span-2 grid min-h-11 grid-cols-3 rounded-[12px] border border-[var(--line)] bg-[var(--panel)] p-1 text-sm font-medium xl:col-span-1 xl:w-[230px]">
       {options.map((option) => (
         <button
           key={option.value}
@@ -3206,63 +3167,14 @@ function TransactionTypeSegment({
           className={cn(
             "rounded-[9px] px-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500",
             value === option.value
-              ? "bg-[var(--primary)] text-white shadow-[var(--soft-shadow)]"
-              : "text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--foreground)]",
+              ? "bg-[var(--card)] font-semibold text-[var(--foreground)] shadow-[var(--soft-shadow)]"
+              : "text-[var(--muted)] hover:text-[var(--foreground)]",
           )}
         >
           {option.label}
         </button>
       ))}
     </div>
-  );
-}
-
-function CountMetricCard({
-  label,
-  value,
-  description,
-  loading,
-  onClick,
-}: {
-  label: string;
-  value: number;
-  description: string;
-  loading: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <Card
-      className={cn("min-h-[132px] min-w-0 p-3.5 sm:p-4", onClick && "fernly-card-interactive")}
-      onClick={onClick}
-      onKeyDown={(event) => {
-        if (onClick && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          onClick();
-        }
-      }}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      aria-label={onClick ? `Buka transaksi dari ${label}` : undefined}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-            {label}
-          </p>
-          {loading ? (
-            <Skeleton className="mt-3 h-8 w-24" />
-          ) : (
-            <p className="mt-3 font-mono text-2xl font-semibold tabular-nums">
-              {value}
-            </p>
-          )}
-          <p className="mt-1 text-xs text-[var(--muted)]">{description}</p>
-        </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--panel)] text-[var(--muted)]">
-          <ClipboardCheck className="h-4 w-4" />
-        </span>
-      </div>
-    </Card>
   );
 }
 
@@ -3278,18 +3190,18 @@ function CompactMoneyStat({
   loading: boolean;
 }) {
   return (
-    <FadeUp className="rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]" variant="card">
+    <FadeUp className="@container rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4" variant="card">
       <p className="text-xs font-medium text-[var(--muted)]">{label}</p>
       {loading ? (
         <Skeleton className="mt-2 h-6 w-28" />
       ) : (
         <p
           className={cn(
-            "mt-1 font-mono text-base font-semibold tabular-nums",
+            "mt-1 text-[clamp(14px,11.5cqi,18px)] font-semibold tabular-nums",
             tone === "income"
-              ? "text-emerald-500"
+              ? "text-[var(--income)]"
               : tone === "expense"
-                ? "text-rose-500"
+                ? "text-[var(--expense)]"
                 : "text-[var(--foreground)]",
           )}
         >
@@ -3317,63 +3229,12 @@ type BotAiIntent = {
   confidence?: number;
 };
 
-function AiCommandBar({
-  groupId,
-  groupName,
-  summary,
-  transactions,
-  sessionToken = "",
-  botApiUrl = "",
-  onSaved,
-}: {
-  groupId: string;
-  groupName: string;
-  summary: { income: number; expense: number; balance: number };
-  transactions: Transaction[];
-  sessionToken?: string;
-  botApiUrl?: string;
-  onSaved: () => void;
-}) {
-  return (
-    <div className="fixed bottom-5 right-5 z-40 hidden xl:block">
-      <AiAssistantSheet
-        groupId={groupId}
-        groupName={groupName}
-        sessionToken={sessionToken}
-        botApiUrl={botApiUrl}
-        summary={summary}
-        transactions={transactions}
-        onSaved={onSaved}
-        trigger={
-          <button
-            type="button"
-            className="group flex min-h-12 items-center gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-3 pr-4 text-sm font-semibold text-[var(--foreground)] shadow-[var(--soft-shadow)] transition hover:border-[var(--muted-2)] hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
-            aria-label="Buka AI Assistant BotUang"
-          >
-            <span className="botuang-ai-orb botuang-ai-orb-sm" aria-hidden="true" />
-            <span>AI Assistant</span>
-          </button>
-        }
-      />
-    </div>
-  );
-}
-
-function CalculatorBubble() {
+function CalculatorSheet({ trigger }: { trigger: ReactNode }) {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <button
-          type="button"
-          className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex min-h-12 items-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--card)] px-3 text-sm font-semibold text-[var(--foreground)] shadow-[var(--soft-shadow)] transition hover:border-[var(--muted-2)] hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] xl:bottom-[82px] xl:right-5"
-          aria-label="Buka kalkulator"
-        >
-          <Calculator className="h-4 w-4 text-emerald-500" />
-          <span className="hidden sm:inline">Kalkulator</span>
-        </button>
-      </SheetTrigger>
+      <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent className="p-4 md:w-[390px]">
-        <SheetTitle>Kalkulator</SheetTitle>
+        <SheetTitle className="text-lg font-semibold">Kalkulator</SheetTitle>
         <SheetDescription className="mt-1 text-sm text-[var(--muted)]">
           Hitung nominal kas tanpa meninggalkan halaman.
         </SheetDescription>
@@ -3621,7 +3482,7 @@ function AiAssistantSheet({
       <SheetContent className="flex min-h-[64vh] max-h-[86vh] flex-col overflow-hidden bg-[var(--surface)] p-0 md:w-[430px]">
         <div className="border-b border-[var(--line)] px-5 pb-4 pt-2 md:pt-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-emerald-300/20 bg-emerald-400/10 text-emerald-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-emerald-300/20 bg-emerald-400/10 text-[var(--income)]">
               <Sparkles className="h-5 w-5" />
             </span>
             <div className="min-w-0">
@@ -3643,7 +3504,7 @@ function AiAssistantSheet({
                 botApiUrl={botApiUrl}
                 onSaved={onSaved}
                 initialType="income"
-                triggerClassName="min-h-11 w-full justify-start rounded-[12px] border border-emerald-300/20 bg-emerald-400/8 px-3 text-left text-sm font-semibold text-emerald-300 hover:bg-emerald-400/12"
+                triggerClassName="min-h-11 w-full justify-start rounded-[12px] border border-emerald-300/20 bg-emerald-400/8 px-3 text-left text-sm font-semibold text-[var(--income)] hover:bg-emerald-400/12"
                 label="+ Pemasukan"
               />
               <TransactionSheet
@@ -3652,7 +3513,7 @@ function AiAssistantSheet({
                 botApiUrl={botApiUrl}
                 onSaved={onSaved}
                 initialType="expense"
-                triggerClassName="min-h-11 w-full justify-start rounded-[12px] border border-rose-300/20 bg-rose-400/8 px-3 text-left text-sm font-semibold text-rose-300 hover:bg-rose-400/12"
+                triggerClassName="min-h-11 w-full justify-start rounded-[12px] border border-rose-300/20 bg-rose-400/8 px-3 text-left text-sm font-semibold text-[var(--expense)] hover:bg-rose-400/12"
                 label="- Pengeluaran"
               />
               <button
@@ -3771,7 +3632,7 @@ function AiIntentCard({
     const result = getAiQueryResult(intent, summary, transactions);
     return (
       <div className="rounded-[16px] border border-[var(--line)] bg-[var(--panel)] p-4">
-        <p className="text-sm font-semibold text-emerald-300">Saya memahami ini sebagai:</p>
+        <p className="text-sm font-semibold text-[var(--income)]">Saya memahami ini sebagai:</p>
         <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
           {formatAiAction(intent.action)}
         </p>
@@ -3897,9 +3758,9 @@ function AiIntentCard({
               className={cn(
                 "text-xs font-semibold uppercase tracking-wide",
                 transaction && tone === "income"
-                  ? "text-emerald-300"
+                  ? "text-[var(--income)]"
                   : transaction
-                    ? "text-rose-300"
+                    ? "text-[var(--expense)]"
                     : "text-[var(--muted)]",
               )}
             >
@@ -3933,7 +3794,7 @@ function AiIntentCard({
 function AiSuccessCard({ intent }: { intent: BotAiIntent }) {
   return (
     <div className="rounded-[16px] border border-emerald-300/24 bg-emerald-400/8 p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+      <p className="flex items-center gap-2 text-sm font-semibold text-[var(--income)]">
         <Check className="h-4 w-4" />
         Berhasil dicatat
       </p>
@@ -4106,12 +3967,8 @@ function FinanceCalculator() {
   }
 
   return (
-    <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-[var(--soft-shadow)]">
-      <div className="flex items-center gap-2">
-        <Calculator className="h-5 w-5 text-emerald-500" />
-        <h2 className="font-semibold">Kalkulator</h2>
-      </div>
-      <div className="mt-3 rounded-[14px] border border-[var(--line)] bg-[var(--background)] p-3">
+    <div>
+      <div className="rounded-[14px] border border-[var(--line)] bg-[var(--background)] p-3">
         <Input
           className="h-12 font-mono text-right text-base tabular-nums"
           value={expression}
@@ -4163,6 +4020,7 @@ function FinanceCalculator() {
 function MetricCard({
   label,
   value,
+  caption,
   icon: Icon,
   tone,
   primary,
@@ -4171,81 +4029,50 @@ function MetricCard({
 }: {
   label: string;
   value: number;
+  caption: string;
   icon: typeof WalletCards;
   tone: "neutral" | "income" | "expense";
   primary?: boolean;
   loading: boolean;
-  onClick?: () => void;
+  onClick: () => void;
 }) {
-  const color =
-    tone === "income"
-      ? "text-emerald-500"
-      : tone === "expense"
-        ? "text-rose-500"
-        : primary
-          ? "text-white"
-          : "text-[var(--foreground)]";
   return (
-    <Card
-      className={cn(
-        "min-h-[150px] min-w-0 p-3.5 sm:min-h-[156px] sm:p-4",
-        onClick && "fernly-card-interactive",
-        primary
-          ? "border-transparent bg-[var(--primary)] text-white shadow-[var(--primary-shadow)]"
-          : "",
-      )}
+    <button
+      type="button"
       onClick={onClick}
-      onKeyDown={(event) => {
-        if (onClick && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          onClick();
-        }
-      }}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      aria-label={onClick ? `Buka transaksi dari ${label}` : undefined}
+      aria-label={`Buka transaksi dari ${label}`}
+      className={cn(
+        "@container flex h-full w-full min-w-0 flex-col rounded-[16px] border p-4 text-left transition-colors focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] sm:p-5",
+        primary
+          ? "border-transparent bg-[var(--hero)] text-white hover:bg-[var(--hero-hover)]"
+          : "border-[var(--line)] bg-[var(--card)] hover:border-[var(--muted-2)]",
+      )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p
-            className={cn(
-              "text-xs font-semibold uppercase tracking-wide",
-              primary ? "text-emerald-100/75" : "text-[var(--muted)]",
-            )}
-          >
-            {label}
-          </p>
-          {loading ? (
-            <Skeleton className="mt-3 h-8 w-36" />
-          ) : (
-            <p
-              className={cn(
-                "mt-2 font-mono font-semibold tabular-nums",
-                primary ? "text-xl sm:text-2xl xl:text-3xl" : "text-xl sm:text-2xl",
-                color,
-              )}
-            >
-              {formatRupiah(value)}
-            </p>
+      <span className={cn("flex items-center gap-2 text-sm font-medium", primary ? "text-white/80" : "text-[var(--muted)]")}>
+        <Icon
+          className={cn(
+            "h-4 w-4",
+            tone === "income" && "text-[var(--income)]",
+            tone === "expense" && "text-[var(--expense)]",
           )}
-          {primary ? (
-            <p className="mt-3 hidden text-xs font-medium text-emerald-100/70 sm:block">
-              Total kas dari transaksi grup aktif.
-            </p>
-          ) : null}
-        </div>
+          aria-hidden="true"
+        />
+        {label}
+      </span>
+      {loading ? (
+        <Skeleton className="mt-3 h-8 w-32 max-w-full" />
+      ) : (
         <span
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]",
-            primary
-              ? "bg-white/10 text-emerald-100"
-              : "bg-[var(--panel)] text-[var(--muted)]",
+            "mt-2 font-semibold leading-tight tabular-nums",
+            primary ? "text-[clamp(22px,10cqi,36px)]" : "text-[clamp(14px,11.5cqi,28px)]",
           )}
         >
-          <Icon className="h-4 w-4" />
+          {formatRupiah(value)}
         </span>
-      </div>
-    </Card>
+      )}
+      <span className={cn("mt-1.5 text-xs", primary ? "text-white/70" : "text-[var(--muted)]")}>{caption}</span>
+    </button>
   );
 }
 
@@ -4388,20 +4215,35 @@ function TransactionsView({
               <Input className="mt-2" type="date" value={editDate} onChange={(event) => setEditDate(event.target.value)} />
             </label>
             <Button className="w-full" disabled={saving}>{saving ? "Menyimpan..." : "Simpan Perubahan"}</Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full text-[var(--expense)] hover:bg-[var(--expense-soft)] hover:text-[var(--expense)] md:hidden"
+              disabled={saving}
+              onClick={() => {
+                if (!editTx) return;
+                const target = editTx;
+                setEditTx(null);
+                void remove(target);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+              Hapus Transaksi
+            </Button>
           </form>
         </SheetContent>
       </Sheet>
 
-      <div className="mt-5 hidden overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--card)] md:block">
+      <div className="-mx-4 mt-4 hidden overflow-x-auto border-t border-[var(--line)] md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[var(--surface)] text-xs uppercase text-[var(--muted)]">
+          <thead className="bg-[var(--surface)] text-xs font-medium text-[var(--muted)]">
             <tr>
-              <th className="px-4 py-3">Tanggal</th>
-              <th className="px-4 py-3">Catatan</th>
-              <th className="px-4 py-3">Pengirim</th>
-              <th className="px-4 py-3">Jenis</th>
-              <th className="px-4 py-3 text-right">Nominal</th>
-              <th className="px-4 py-3"></th>
+              <th className="px-4 py-2.5 font-medium">Tanggal</th>
+              <th className="px-4 py-2.5 font-medium">Catatan</th>
+              <th className="px-4 py-2.5 font-medium">Pengirim</th>
+              <th className="px-4 py-2.5 font-medium">Jenis</th>
+              <th className="px-4 py-2.5 font-medium text-right">Nominal</th>
+              <th className="px-4 py-2.5"><span className="sr-only">Aksi</span></th>
             </tr>
           </thead>
           <tbody>
@@ -4415,7 +4257,7 @@ function TransactionsView({
                     {item.type === "income" ? "Pemasukan" : "Pengeluaran"}
                   </Badge>
                 </td>
-                <td className={cn("px-4 py-3 text-right font-mono font-semibold tabular-nums", item.type === "income" ? "text-emerald-500" : "text-rose-500")}>
+                <td className={cn("px-4 py-3 text-right font-mono font-semibold tabular-nums", item.type === "income" ? "text-[var(--income)]" : "text-[var(--expense)]")}>
                   {item.type === "income" ? "+" : "-"}{formatRupiah(item.amount)}
                 </td>
                 <td className="px-4 py-3">
@@ -4423,7 +4265,7 @@ function TransactionsView({
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)} aria-label="Edit transaksi">
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500" onClick={() => remove(item)} aria-label="Hapus transaksi">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-[var(--expense)] hover:bg-rose-500/10 hover:text-[var(--expense)]" onClick={() => remove(item)} aria-label="Hapus transaksi">
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
@@ -4434,31 +4276,27 @@ function TransactionsView({
         </table>
       </div>
 
-      <div className="mt-5 grid gap-2 md:hidden">
+      <ul className="mt-3 divide-y divide-[var(--line)] md:hidden">
         {transactions.map((item) => (
-          <div key={item.id} className="min-h-16 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-3 shadow-[var(--soft-shadow)]">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{item.note || "Transaksi"}</p>
-                <p className="mt-1 truncate text-xs text-[var(--muted)]">
-                  {formatDate(item.created_at)} - {item.sender_name || "WhatsApp"}
-                </p>
-              </div>
-              <p className={cn("shrink-0 font-mono text-sm font-semibold tabular-nums", item.type === "income" ? "text-emerald-500" : "text-rose-500")}>
-                {item.type === "income" ? "+" : "-"}{formatRupiah(item.amount)}
-              </p>
-            </div>
-            <div className="mt-2 flex justify-end gap-1">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)} aria-label="Edit transaksi">
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500" onClick={() => remove(item)} aria-label="Hapus transaksi">
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
+          <li key={item.id} className="flex min-w-0">
+            <button
+              type="button"
+              onClick={() => openEdit(item)}
+              className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-[10px] text-left focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] active:bg-[var(--panel)]"
+              aria-label={`Edit transaksi ${item.note || ""}`}
+            >
+              <TransactionIcon type={item.type} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{item.note || "Transaksi"}</span>
+                <span className="block truncate text-xs text-[var(--muted)]">
+                  {formatDate(item.created_at)} · {item.sender_name || "WhatsApp"}
+                </span>
+              </span>
+              <TransactionAmount item={item} />
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </>
   );
 }
@@ -4509,6 +4347,9 @@ function EmptyState({
   );
 }
 
+const pageTitleClass =
+  "text-2xl font-semibold leading-tight tracking-tight md:text-[28px]";
+
 function PageIntro({
   title,
   description,
@@ -4521,7 +4362,7 @@ function PageIntro({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <RevealHeading className="text-[28px] font-semibold leading-tight tracking-normal md:text-[34px]">
+        <RevealHeading className={pageTitleClass}>
           {title}
         </RevealHeading>
         <FadeUp variant="compact" delay={0.08}>
@@ -4543,12 +4384,12 @@ function SummaryTile({
   tone?: "neutral" | "income" | "warning";
 }) {
   return (
-    <FadeUp className="min-w-0 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]" variant="card">
+    <FadeUp className="min-w-0 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4" variant="card">
       <p className="text-xs text-[var(--muted)]">{label}</p>
       <p
         className={cn(
           "mt-1 truncate font-mono text-lg font-semibold tabular-nums",
-          tone === "income" ? "text-emerald-500" : tone === "warning" ? "text-amber-400" : "",
+          tone === "income" ? "text-[var(--income)]" : tone === "warning" ? "text-[var(--warning)]" : "",
         )}
       >
         {value}
@@ -5087,19 +4928,23 @@ function ParticipantsPage({
                     {initials || "A"}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{participant.name}</p>
+                    <p className="truncate text-sm font-semibold">
+                      {participant.name}
+                      {memberRole === "owner" || memberRole === "admin" ? (
+                        <span className="ml-2 text-xs font-medium text-[var(--income)]">{roleLabel}</span>
+                      ) : null}
+                    </p>
                     <p className="truncate text-xs text-[var(--muted)]">
                       {phone && !phoneIsLid ? `+${phone} · ` : ""}Iuran{" "}
                       <span className="font-mono tabular-nums">{formatRupiah(due)}</span>
                     </p>
                   </div>
-                  <div className="ml-auto flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:shrink-0 sm:justify-end">
+                  <div className="flex w-full items-center gap-1 sm:ml-auto sm:w-auto sm:shrink-0 sm:gap-1.5">
                     <Badge tone={status === "paid" ? "income" : "warning"}>
                       {status === "paid" ? "Lunas" : "Belum bayar"}
                     </Badge>
-                    <Badge tone="muted">{roleLabel}</Badge>
-                    <Button variant="outline" size="sm" onClick={() => mark(participant, status === "paid" ? "unpaid" : "paid")}>
-                      {status === "paid" ? "Reset" : "Lunas"}
+                    <Button variant="outline" size="sm" className="ml-auto whitespace-nowrap sm:ml-1" onClick={() => mark(participant, status === "paid" ? "unpaid" : "paid")}>
+                      {status === "paid" ? "Batalkan" : "Tandai lunas"}
                     </Button>
                     <Button
                       variant="ghost"
@@ -5118,7 +4963,7 @@ function ParticipantsPage({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+                        className="h-8 w-8 text-[var(--expense)] hover:bg-rose-500/10 hover:text-[var(--expense)]"
                         onClick={() => remove(participant)}
                         aria-label="Hapus anggota"
                       >
@@ -5316,10 +5161,10 @@ function TodosPage({
 
   // Stage columns
   const columns: { stage: TaskStage; label: string; dotColor: string }[] = [
-    { stage: "todo", label: "To do", dotColor: "#8d9a92" },
-    { stage: "in_progress", label: "In progress", dotColor: "#e8a317" },
-    { stage: "in_review", label: "In review", dotColor: "#3b5bdb" },
-    { stage: "done", label: "Done", dotColor: "var(--income)" },
+    { stage: "todo", label: "Belum mulai", dotColor: "#8d9a92" },
+    { stage: "in_progress", label: "Dikerjakan", dotColor: "#e8a317" },
+    { stage: "in_review", label: "Ditinjau", dotColor: "#3b5bdb" },
+    { stage: "done", label: "Selesai", dotColor: "var(--income)" },
   ];
 
   async function add(event: FormEvent) {
@@ -5544,44 +5389,45 @@ function TodosPage({
       {/* Header matching Fernly */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <RevealHeading className="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
-            Tasks
+          <RevealHeading className={pageTitleClass}>
+            Tugas
           </RevealHeading>
           <FadeUp variant="compact" delay={0.08}>
-            <p className="mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
-              Drag a card to another stage, or use its menu to move it.
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Geser kartu ke tahap lain, atau pindahkan lewat menunya.
             </p>
           </FadeUp>
         </div>
 
-        <FadeUp variant="compact" delay={0.13}>
+        <FadeUp className="flex flex-wrap items-center gap-2" variant="compact">
+          <TimeTracker />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button className="h-9 gap-1.5 px-3.5 text-xs font-semibold">
+              <Button>
                 <Plus className="h-4 w-4" />
-                New Task
+                Tugas Baru
               </Button>
             </SheetTrigger>
             <SheetContent>
-              <SheetTitle>New Task</SheetTitle>
+              <SheetTitle>Tugas Baru</SheetTitle>
               <form onSubmit={add} className="mt-5 space-y-3">
               <Input
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="Judul task..."
+                placeholder="Judul tugas"
                 required
               />
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-[var(--muted)]">Priority</label>
+                  <label className="text-xs font-medium text-[var(--muted)]">Prioritas</label>
                   <select
                     value={priority}
                     onChange={(event) => setPriority(event.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                    className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
                   >
                     <option value="normal">Normal</option>
-                    <option value="tinggi">High</option>
-                    <option value="rendah">Low</option>
+                    <option value="tinggi">Tinggi</option>
+                    <option value="rendah">Rendah</option>
                   </select>
                 </div>
                 <div>
@@ -5589,7 +5435,7 @@ function TodosPage({
                   <select
                     value={tag}
                     onChange={(event) => setTag(event.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                    className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
                   >
                     <option value="Frontend">Frontend</option>
                     <option value="Backend">Backend</option>
@@ -5600,21 +5446,21 @@ function TodosPage({
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--muted)]">Stage Awal</label>
+                <label className="text-xs font-medium text-[var(--muted)]">Tahap awal</label>
                 <select
                   value={initialStage}
                   onChange={(event) => setInitialStage(event.target.value as TaskStage)}
-                  className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                  className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
                 >
-                  <option value="todo">To do</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="in_review">In review</option>
-                  <option value="done">Done</option>
+                  <option value="todo">Belum mulai</option>
+                  <option value="in_progress">Dikerjakan</option>
+                  <option value="in_review">Ditinjau</option>
+                  <option value="done">Selesai</option>
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-medium text-[var(--muted)]">
-                  Due date
+                  Tenggat
                   <Input
                     className="mt-1"
                     type="date"
@@ -5632,7 +5478,7 @@ function TodosPage({
                   />
                 </label>
               </div>
-                <Button className="w-full" disabled={saving}>Simpan Task</Button>
+                <Button className="w-full" disabled={saving}>Simpan Tugas</Button>
               </form>
             </SheetContent>
           </Sheet>
@@ -5641,22 +5487,22 @@ function TodosPage({
 
       {/* Segment filters bar matching Fernly */}
       <FadeUp className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3" variant="compact" delay={0.18}>
-        <div className="max-w-full overflow-x-auto rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-1">
-          <div className="inline-flex min-w-max items-center gap-1 text-xs">
+        <div className="max-w-full overflow-x-auto rounded-[12px] border border-[var(--line)] bg-[var(--panel)] p-1">
+          <div className="inline-flex min-w-max items-center gap-1 text-sm">
           {[
-            { id: "all", label: "All" },
-            { id: "mine", label: "My tasks" },
-            { id: "high", label: "High priority" },
-            { id: "week", label: "Due this week" },
+            { id: "all", label: "Semua" },
+            { id: "mine", label: "Tugas saya" },
+            { id: "high", label: "Prioritas tinggi" },
+            { id: "week", label: "Minggu ini" },
           ].map((seg) => (
             <button
               key={seg.id}
               type="button"
               onClick={() => setFilterSegment(seg.id as never)}
               className={cn(
-                "rounded-[7px] px-2.5 py-1 font-medium transition",
+                "min-h-9 rounded-[9px] px-3 font-medium transition",
                 filterSegment === seg.id
-                  ? "bg-[#0D3A23] text-white shadow-xs"
+                  ? "bg-[var(--card)] font-semibold text-[var(--foreground)] shadow-[var(--soft-shadow)]"
                   : "text-[var(--muted)] hover:text-[var(--foreground)]"
               )}
             >
@@ -5667,7 +5513,7 @@ function TodosPage({
         </div>
 
         <span className="text-xs font-medium text-[var(--muted)]">
-          {filteredTodos.length} tasks shown
+          {filteredTodos.length} tugas
         </span>
       </FadeUp>
 
@@ -5733,7 +5579,7 @@ function TodosPage({
                           layoutId={`task-${item.id}`}
                           draggable
                           tabIndex={0}
-                          aria-label={`${item.parsed.title}. ${col.label}. ${item.parsed.tag}, ${isHigh ? "high" : isLow ? "low" : "medium"} priority.`}
+                          aria-label={`${item.parsed.title}. ${col.label}. ${item.parsed.tag}, ${isHigh ? "tinggi" : isLow ? "rendah" : "normal"}.`}
                           onDragStartCapture={(event) => {
                             const todoId = String(item.id);
                             setDraggedTodoId(todoId);
@@ -5767,9 +5613,9 @@ function TodosPage({
                             <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", taskTagClass(item.parsed.tag))}>
                               {item.parsed.tag}
                             </span>
-                            <span className={cn("inline-flex items-center gap-1 text-[11px] font-semibold", isHigh ? "text-rose-500" : isLow ? "text-[var(--muted)]" : "text-amber-600 dark:text-amber-400")}>
+                            <span className={cn("inline-flex items-center gap-1 text-[11px] font-semibold", isHigh ? "text-[var(--expense)]" : isLow ? "text-[var(--muted)]" : "text-amber-600 dark:text-amber-400")}>
                               <Flag className="h-3.5 w-3.5" />
-                              {isHigh ? "High" : isLow ? "Low" : "Medium"}
+                              {isHigh ? "Tinggi" : isLow ? "Rendah" : "Normal"}
                             </span>
                             <div
                               className="relative ml-auto"
@@ -5814,10 +5660,10 @@ function TodosPage({
                                     ))}
                                     <div className="my-1 border-t border-[var(--line)]" />
                                     <button type="button" role="menuitem" onClick={() => openEdit(item)} className="flex min-h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-xs font-medium transition hover:bg-[var(--panel)]">
-                                      <Pencil className="h-3.5 w-3.5" /> Edit task
+                                      <Pencil className="h-3.5 w-3.5" /> Edit tugas
                                     </button>
-                                    <button type="button" role="menuitem" onClick={() => void remove(item)} className="flex min-h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-xs font-medium text-rose-500 transition hover:bg-rose-500/10">
-                                      <Trash2 className="h-3.5 w-3.5" /> Hapus task
+                                    <button type="button" role="menuitem" onClick={() => void remove(item)} className="flex min-h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-xs font-medium text-[var(--expense)] transition hover:bg-rose-500/10">
+                                      <Trash2 className="h-3.5 w-3.5" /> Hapus tugas
                                     </button>
                                   </motion.div>
                                 ) : null}
@@ -5850,7 +5696,7 @@ function TodosPage({
                             <span className={cn(
                               "inline-flex min-w-0 items-center gap-1",
                               item.parsed.due && new Date(item.parsed.due + "T23:59:59").getTime() < Date.now() && item.parsed.stage !== "done"
-                                ? "font-semibold text-rose-500"
+                                ? "font-semibold text-[var(--expense)]"
                                 : "",
                             )}>
                               <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -5871,7 +5717,7 @@ function TodosPage({
                     })
                   ) : (
                     <div className="flex h-28 items-center justify-center rounded-[12px] border border-dashed border-[var(--line)] p-4 text-center text-xs text-[var(--muted)]">
-                      Belum ada task
+                      Belum ada tugas
                     </div>
                   )}
                 </div>
@@ -5884,25 +5730,25 @@ function TodosPage({
       {/* Edit Dialog/Sheet */}
       <Sheet open={Boolean(editTodo)} onOpenChange={(isOpen) => { if (!isOpen) setEditTodo(null); }}>
         <SheetContent>
-          <SheetTitle>Edit Task</SheetTitle>
+          <SheetTitle>Edit Tugas</SheetTitle>
           <form onSubmit={saveEdit} className="mt-5 space-y-3">
             <Input
               value={editText}
               onChange={(event) => setEditText(event.target.value)}
-              placeholder="Judul task..."
+              placeholder="Judul tugas"
               required
             />
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-xs font-medium text-[var(--muted)]">Priority</label>
+                <label className="text-xs font-medium text-[var(--muted)]">Prioritas</label>
                 <select
                   value={editPriority}
                   onChange={(event) => setEditPriority(event.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                  className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
                 >
                   <option value="normal">Normal</option>
-                  <option value="tinggi">High</option>
-                  <option value="rendah">Low</option>
+                  <option value="tinggi">Tinggi</option>
+                  <option value="rendah">Rendah</option>
                 </select>
               </div>
               <div>
@@ -5910,7 +5756,7 @@ function TodosPage({
                 <select
                   value={editTag}
                   onChange={(event) => setEditTag(event.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                  className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
                 >
                   <option value="Frontend">Frontend</option>
                   <option value="Backend">Backend</option>
@@ -5921,21 +5767,21 @@ function TodosPage({
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-[var(--muted)]">Stage</label>
+              <label className="text-xs font-medium text-[var(--muted)]">Tahap</label>
               <select
                 value={editStage}
                 onChange={(event) => setEditStage(event.target.value as TaskStage)}
-                className="mt-1 min-h-10 w-full rounded-[10px] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs"
+                className="mt-1 min-h-11 w-full rounded-[12px] border border-[var(--line)] bg-[var(--card)] px-3 text-base text-[var(--foreground)] sm:text-sm"
               >
-                <option value="todo">To do</option>
-                <option value="in_progress">In progress</option>
-                <option value="in_review">In review</option>
-                <option value="done">Done</option>
+                <option value="todo">Belum mulai</option>
+                <option value="in_progress">Dikerjakan</option>
+                <option value="in_review">Ditinjau</option>
+                <option value="done">Selesai</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <label className="text-xs font-medium text-[var(--muted)]">
-                Due date
+                Tenggat
                 <Input
                   className="mt-1"
                   type="date"
@@ -6031,17 +5877,22 @@ function buildReminderValue(type: ReminderScheduleType, dateValue: string, timeV
 }
 
 function formatReminderTypeLabel(type: string) {
-  if (type === "time") return "Jam";
+  if (type === "time") return "Setiap hari";
   if (type === "date") return "Tanggal";
   if (type === "datetime") return "Tanggal & jam";
-  return type || "Reminder";
+  return type || "Pengingat";
 }
 
 function formatReminderScheduleValue(type: string, value: string) {
-  if (type !== "datetime") return value;
+  if (type !== "date" && type !== "datetime") return value;
   const date = toDateInputValue(value);
-  const time = toTimeInputValue(value);
-  return [date ? toReminderDateValue(date) : "", time].filter(Boolean).join(" · ") || value;
+  const time = type === "datetime" ? toTimeInputValue(value) : "";
+  return [date ? formatDate(`${date}T12:00:00`) : "", time].filter(Boolean).join(" · ") || value;
+}
+
+function describeReminderSchedule(reminder: Reminder) {
+  const schedule = formatReminderScheduleValue(reminder.remind_type, reminder.remind_value);
+  return reminder.remind_type === "time" ? `Setiap hari · ${schedule}` : schedule;
 }
 
 function getReminderDateKey(reminder: Reminder) {
@@ -6080,7 +5931,7 @@ function ReminderScheduleFields({
         <p className="mb-2 text-sm font-medium">{label}</p>
         <div className="grid grid-cols-3 rounded-[13px] border border-[var(--line)] bg-[var(--surface)] p-1">
           {[
-            { value: "time", label: "Jam" },
+            { value: "time", label: "Setiap hari" },
             { value: "date", label: "Tanggal" },
             { value: "datetime", label: "Tanggal + jam" },
           ].map((item) => {
@@ -6092,7 +5943,7 @@ function ReminderScheduleFields({
                 className={cn(
                   "min-h-10 rounded-[10px] px-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 sm:text-sm",
                   active
-                    ? "bg-[#0D3A23] text-white"
+                    ? "bg-[var(--primary-soft)] text-[var(--income)]"
                     : "text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--foreground)]",
                 )}
                 onClick={() => update(item.value as ReminderScheduleType, dateValue, timeValue)}
@@ -6322,7 +6173,12 @@ function RemindersPage({
     () => ({
       holiday: INDONESIAN_HOLIDAYS.find((holiday) => holiday.date === selectedDateKey),
       isSunday: new Date(`${selectedDateKey}T12:00:00`).getDay() === 0,
-      reminders: reminders.filter((reminder) => getReminderDateKey(reminder) === selectedDateKey),
+      // Pengingat jenis "time" dikirim bot setiap hari sejak dibuat.
+      reminders: reminders.filter((reminder) =>
+        reminder.remind_type === "time"
+          ? toLocalDateKey(new Date(reminder.created_at)) <= selectedDateKey
+          : getReminderDateKey(reminder) === selectedDateKey,
+      ),
       tasks: dueTasks.filter((item) => item.details.due === selectedDateKey),
     }),
     [dueTasks, reminders, selectedDateKey],
@@ -6342,7 +6198,9 @@ function RemindersPage({
   );
 
   function focusReminder(reminder: Reminder) {
-    const dateKey = getReminderDateKey(reminder);
+    const dateKey = reminder.remind_type === "time"
+      ? toLocalDateKey(new Date())
+      : getReminderDateKey(reminder);
     if (!dateKey) return;
     const date = new Date(`${dateKey}T12:00:00`);
     setSelectedMonth(new Date(date.getFullYear(), date.getMonth(), 1));
@@ -6447,11 +6305,11 @@ function RemindersPage({
             <SheetTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4" />
-                Buat Reminder
+                Buat Pengingat
               </Button>
             </SheetTrigger>
             <SheetContent>
-              <SheetTitle>Reminder Baru</SheetTitle>
+              <SheetTitle>Pengingat Baru</SheetTitle>
               <form onSubmit={add} className="mt-5 space-y-3">
                 <ReminderScheduleFields
                   type={type}
@@ -6461,9 +6319,9 @@ function RemindersPage({
                     setValue(patch.value);
                   }}
                 />
-                <Textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Isi reminder" required />
+                <Textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Isi pengingat" required />
                 <Button className="w-full" disabled={saving}>
-                  {saving ? "Menyimpan..." : "Simpan Reminder"}
+                  {saving ? "Menyimpan..." : "Simpan Pengingat"}
                 </Button>
               </form>
             </SheetContent>
@@ -6471,29 +6329,40 @@ function RemindersPage({
         }
       />
 
-      <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(270px,0.75fr)] min-[1440px]:grid-cols-[minmax(0,1.6fr)_minmax(235px,0.72fr)_minmax(235px,0.72fr)]">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="contents lg:grid lg:min-w-0 lg:gap-3">
         {/* Kalender Grid */}
-        <div className="min-w-0 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-3 shadow-[var(--soft-shadow)] sm:p-4">
-          <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="order-1 min-w-0 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="text-lg font-semibold text-[var(--foreground)]">
               {monthNames[currentMonthIdx]} {currentYear}
             </h3>
             <div className="flex items-center gap-2">
-              <Button variant="secondary" size="icon" className="h-9 w-9" onClick={prevMonth} aria-label="Bulan sebelumnya">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedMonth(new Date());
+                  setSelectedDateKey(toLocalDateKey(new Date()));
+                }}
+              >
+                Hari ini
+              </Button>
+              <Button variant="outline" size="icon" className="h-10 w-10" onClick={prevMonth} aria-label="Bulan sebelumnya">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <Button variant="secondary" size="icon" className="h-9 w-9" onClick={nextMonth} aria-label="Bulan berikutnya">
+              <Button variant="outline" size="icon" className="h-10 w-10" onClick={nextMonth} aria-label="Bulan berikutnya">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
-          <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase text-[var(--muted)] sm:text-[11px]">
+          <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-[var(--muted)]">
             {(weekStartsOn === "monday"
               ? ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
               : ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
             ).map((label) => (
-              <span key={label} className={label === "Min" ? "text-rose-500" : undefined}>
+              <span key={label} className={label === "Min" ? "text-[var(--expense)]" : undefined}>
                 {label}
               </span>
             ))}
@@ -6503,7 +6372,10 @@ function RemindersPage({
             {calendarDays.map(({ date, dateKey, day, inCurrentMonth }) => {
               const isToday = dateKey === toLocalDateKey(new Date());
               const holiday = INDONESIAN_HOLIDAYS.find((item) => item.date === dateKey);
-              const dayReminders = reminders.filter((reminder) => getReminderDateKey(reminder) === dateKey);
+              // Pengingat harian tidak ditandai per tanggal; tampil di agenda dan Daftar Pengingat.
+              const dayReminders = reminders.filter(
+                (reminder) => reminder.remind_type !== "time" && getReminderDateKey(reminder) === dateKey,
+              );
               const dayTasks = dueTasks.filter((item) => item.details.due === dateKey);
               const isSunday = date.getDay() === 0;
               const isSelected = selectedDateKey === dateKey;
@@ -6520,45 +6392,51 @@ function RemindersPage({
                   aria-label={date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                   aria-pressed={isSelected}
                   className={cn(
-                    "group relative flex min-h-[68px] min-w-0 flex-col overflow-hidden rounded-[11px] p-1.5 text-left transition-[background-color,box-shadow,transform] hover:bg-[var(--surface)] active:scale-[0.98] sm:min-h-[88px] sm:p-2",
-                    inCurrentMonth ? "bg-[var(--panel)]" : "bg-transparent opacity-45",
+                    "group relative flex min-h-[52px] min-w-0 flex-col overflow-hidden rounded-[11px] p-1.5 text-left transition-[background-color,box-shadow,transform] hover:bg-[var(--surface)] active:scale-[0.98] sm:min-h-[92px] sm:p-2",
+                    inCurrentMonth ? "bg-[var(--surface)]" : "bg-transparent opacity-45",
                     isSelected && "shadow-[inset_0_0_0_1.5px_var(--income)] opacity-100",
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
                       className={cn(
-                        "flex h-5 min-w-5 items-center justify-center rounded-full text-[11px] font-semibold",
-                        isToday ? "bg-emerald-600 text-white" : holiday || isSunday ? "text-rose-500" : "text-[var(--foreground)]",
+                        "flex h-6 min-w-6 items-center justify-center rounded-full text-[13px] font-semibold",
+                        isToday ? "bg-emerald-600 text-white" : holiday || isSunday ? "text-[var(--expense)]" : "text-[var(--foreground)]",
                       )}
                     >
                       {day}
                     </span>
                     {dayReminders.length ? (
                       <span
-                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500/15 px-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-300"
+                        className="hidden h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500/15 px-1 text-[11px] sm:flex font-bold text-emerald-700 dark:text-emerald-300"
                         aria-label={`${dayReminders.length} reminder`}
                       >
                         {dayReminders.length}
                       </span>
                     ) : visibleEventCount > 2 ? (
-                      <span className="text-[9px] text-[var(--muted)]">+{visibleEventCount - 2}</span>
+                      <span className="hidden text-[11px] text-[var(--muted)] sm:inline">+{visibleEventCount - 2}</span>
                     ) : null}
                   </div>
-                  <span className="mt-1 grid min-w-0 gap-0.5 overflow-hidden sm:mt-2">
+                  {visibleEventCount ? (
+                    <span className="mt-auto flex gap-1 px-1 pb-1 sm:hidden" aria-hidden="true">
+                      {holiday ? <i className="h-1.5 w-1.5 rounded-full bg-rose-500" /> : null}
+                      {dayReminders.length ? <i className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> : null}
+                      {dayTasks.length ? <i className="h-1.5 w-1.5 rounded-full bg-blue-500" /> : null}
+                    </span>
+                  ) : null}
+                  <span className="mt-2 hidden min-w-0 gap-0.5 overflow-hidden sm:grid">
                     {dayReminders.slice(0, 2).map((reminder) => (
                       <span
                         key={reminder.id}
                         title={reminder.remind_text}
-                        className="truncate rounded-[4px] bg-emerald-500/15 px-1 text-[8px] font-semibold leading-4 text-emerald-800 dark:text-emerald-200 sm:text-[9px]"
+                        className="truncate rounded-[4px] bg-emerald-500/15 px-1 text-[11px] font-medium leading-[18px] text-emerald-800 dark:text-emerald-200 sm:text-[11px]"
                       >
                         {reminder.remind_text}
                       </span>
                     ))}
-                    {!dayReminders.length && holiday ? <span title={holiday.name} className="truncate rounded-[4px] bg-rose-500/10 px-1 text-[8px] font-semibold leading-4 text-rose-500 sm:text-[9px]">{holiday.name}</span> : null}
-                    {!dayReminders.length && !holiday && isSunday ? <span className="truncate rounded-[4px] bg-rose-500/10 px-1 text-[8px] font-semibold leading-4 text-rose-500 sm:text-[9px]">Tanggal merah</span> : null}
-                    {!dayReminders.length && !holiday ? dayTasks.slice(0, 1).map(({ todo, details }) => <span key={todo.id} title={details.title} className="truncate rounded-[4px] bg-blue-500/10 px-1 text-[8px] font-semibold leading-4 text-blue-600 dark:text-blue-300 sm:text-[9px]">{details.title}</span>) : null}
-                    {dayReminders.length > 2 ? <span className="truncate px-1 text-[8px] font-semibold leading-4 text-[var(--muted)] sm:text-[9px]">+{dayReminders.length - 2} reminder</span> : null}
+                    {!dayReminders.length && holiday ? <span title={holiday.name} className="truncate rounded-[4px] bg-rose-500/10 px-1 text-[11px] font-medium leading-[18px] text-[var(--expense)] sm:text-[11px]">{holiday.name}</span> : null}
+                    {!dayReminders.length && !holiday ? dayTasks.slice(0, 1).map(({ todo, details }) => <span key={todo.id} title={details.title} className="truncate rounded-[4px] bg-blue-500/10 px-1 text-[11px] font-medium leading-[18px] text-blue-600 dark:text-blue-300 sm:text-[11px]">{details.title}</span>) : null}
+                    {dayReminders.length > 2 ? <span className="truncate px-1 text-[11px] font-medium leading-[18px] text-[var(--muted)] sm:text-[11px]">+{dayReminders.length - 2} reminder</span> : null}
                   </span>
                 </button>
               );
@@ -6567,20 +6445,76 @@ function RemindersPage({
 
           <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500" /> Hari Libur / Tanggal Merah
+              <span className="h-2 w-2 rounded-full bg-rose-500" /> Hari libur
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pengingat Grup
+              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Pengingat
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-blue-500" /> Due Task
+              <span className="h-2 w-2 rounded-full bg-blue-500" /> Tenggat tugas
             </span>
           </div>
         </div>
 
-        <div className="grid gap-3">
-          <div className="rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
-            <p className="text-[10px] font-semibold uppercase text-[var(--income)]">
+        <div className="order-3 min-w-0 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4">
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-3">
+            <div>
+              <h3 className="text-base font-semibold">Daftar Pengingat</h3>
+              <p className="mt-1 text-xs text-[var(--muted)]">Semua pengingat grup aktif</p>
+            </div>
+            <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--income)]">{reminders.length}</span>
+          </div>
+
+          <div className="mt-1 grid">
+            {loading && !reminders.length ? (
+              <div className="space-y-2">
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+              </div>
+            ) : reminders.length ? (
+              sortedReminders.map((reminder) => (
+                <div key={`calendar-reminder-${reminder.id}`} className="group flex min-w-0 items-center gap-2 border-b border-[var(--line)] py-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                    <CalendarClock className="h-4 w-4" />
+                  </span>
+                  <button
+                    type="button"
+                    className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 text-left outline-none transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    onClick={() => focusReminder(reminder)}
+                    aria-label={`Buka reminder ${reminder.remind_text} di kalender`}
+                  >
+                    <p className="truncate text-sm font-semibold">{reminder.remind_text}</p>
+                    <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
+                      {describeReminderSchedule(reminder)}
+                    </p>
+                  </button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-11 w-11 shrink-0 text-[var(--expense)] hover:bg-rose-500/10 hover:text-[var(--expense)]"
+                    onClick={() => remove(reminder)}
+                    aria-label={`Hapus reminder ${reminder.remind_text}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))
+            ) : (
+              <div className="py-10 text-center">
+                <CalendarClock className="mx-auto h-6 w-6 text-[var(--muted)]" />
+                <p className="mt-3 text-sm font-semibold">Belum ada pengingat</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Pengingat baru akan langsung muncul di sini.</p>
+              </div>
+            )}
+          </div>
+        </div>
+        </div>
+
+        <div className="contents lg:grid lg:min-w-0 lg:gap-3">
+          <div className="order-2 min-w-0 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4">
+            <p className="text-xs font-medium text-[var(--income)]">
               {selectedDateKey === toLocalDateKey(new Date()) ? "Hari ini" : "Tanggal terpilih"} · {new Date(`${selectedDateKey}T12:00:00`).toLocaleDateString("id-ID", { weekday: "long" })}
             </p>
             <h2 className="mt-1 text-[22px] font-semibold leading-tight">
@@ -6603,15 +6537,15 @@ function RemindersPage({
               ) : null}
               {!loading && selectedAgenda.reminders.map((reminder) => (
                 <div key={reminder.id} className="flex items-start gap-3 rounded-[12px] border-l-[3px] border-emerald-600 bg-[var(--panel)] px-3 py-3">
-                  <div className="w-14 shrink-0 text-[10px] leading-4 text-[var(--muted)] tabular-nums">
+                  <div className="w-16 shrink-0 text-xs text-[var(--muted)] tabular-nums">
                     <p className="font-semibold text-[var(--foreground)]">{toTimeInputValue(reminder.remind_value) || formatReminderTypeLabel(reminder.remind_type)}</p>
-                    <p>Reminder</p>
+                    <p>{reminder.remind_type === "time" ? "Tiap hari" : "Pengingat"}</p>
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{reminder.remind_text}</p>
                     <p className="mt-1 text-xs text-[var(--muted)]">Oleh {reminder.created_by ?? "Dashboard"}</p>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-rose-500" onClick={() => remove(reminder)} aria-label="Hapus reminder">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-[var(--expense)]" onClick={() => remove(reminder)} aria-label="Hapus reminder">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -6619,16 +6553,30 @@ function RemindersPage({
               {!loading && selectedAgenda.tasks.map(({ todo, details }) => (
                 <div key={todo.id} className="rounded-[12px] border-l-[3px] border-blue-500 bg-[var(--panel)] px-3 py-3">
                   <p className="text-sm font-semibold">{details.title}</p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Task jatuh tempo · {formatTaskDue(details.due)}</p>
+                  <p className="mt-1 text-xs text-[var(--muted)]">Tugas jatuh tempo · {formatTaskDue(details.due)}</p>
                 </div>
               ))}
               {!loading && !selectedAgenda.holiday && !selectedAgenda.isSunday && !selectedAgenda.reminders.length && !selectedAgenda.tasks.length ? (
-                <p className="py-8 text-center text-sm text-[var(--muted)]">Tidak ada agenda pada tanggal ini.</p>
+                <p className="py-3 text-sm text-[var(--muted)]">Tidak ada agenda pada tanggal ini.</p>
               ) : null}
             </div>
+            {selectedDateKey >= toLocalDateKey(new Date()) ? (
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                onClick={() => {
+                  setType("date");
+                  setValue(toReminderDateValue(selectedDateKey));
+                  setOpen(true);
+                }}
+              >
+                <Plus className="h-4 w-4" />
+                Pengingat di tanggal ini
+              </Button>
+            ) : null}
           </div>
 
-          <div className="rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
+          <div className="order-4 min-w-0 rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4">
             <h3 className="text-base font-semibold">Hari Libur Mendatang</h3>
             <div className="mt-4 grid gap-3">
               {upcomingHolidays.map((holiday) => {
@@ -6636,12 +6584,12 @@ function RemindersPage({
                 return (
                   <div key={holiday.date} className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                      <span className="text-[8px] font-semibold uppercase leading-none">{holidayDate.toLocaleDateString("id-ID", { month: "short" })}</span>
+                      <span className="text-[10px] font-semibold uppercase leading-none">{holidayDate.toLocaleDateString("id-ID", { month: "short" })}</span>
                       <span className="mt-1 text-xs font-bold leading-none tabular-nums">{holidayDate.getDate()}</span>
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-5">{holiday.name}</p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[var(--muted)] tabular-nums">{holiday.date}</p>
+                      <p className="mt-0.5 text-xs text-[var(--muted)] tabular-nums">{formatDate(holiday.date)}</p>
                     </div>
                   </div>
                 );
@@ -6658,7 +6606,7 @@ function RemindersPage({
               className={cn(
                 "min-h-11 rounded-[9px] px-1.5 py-1 text-[10px] transition sm:px-2 sm:text-xs",
                 activeTab === "reminders"
-                  ? "bg-[#0D3A23] text-white shadow-sm"
+                  ? "bg-[var(--primary-soft)] text-[var(--income)]"
                   : "text-[var(--muted)] hover:text-[var(--foreground)]"
               )}
             >
@@ -6670,7 +6618,7 @@ function RemindersPage({
               className={cn(
                 "min-h-11 rounded-[9px] px-1.5 py-1 text-[10px] transition sm:px-2 sm:text-xs",
                 activeTab === "holidays"
-                  ? "bg-[#0D3A23] text-white shadow-sm"
+                  ? "bg-[var(--primary-soft)] text-[var(--income)]"
                   : "text-[var(--muted)] hover:text-[var(--foreground)]"
               )}
             >
@@ -6682,7 +6630,7 @@ function RemindersPage({
               className={cn(
                 "min-h-11 rounded-[9px] px-1.5 py-1 text-[10px] transition sm:px-2 sm:text-xs",
                 activeTab === "tasks"
-                  ? "bg-[#0D3A23] text-white shadow-sm"
+                  ? "bg-[var(--primary-soft)] text-[var(--income)]"
                   : "text-[var(--muted)] hover:text-[var(--foreground)]"
               )}
             >
@@ -6699,7 +6647,7 @@ function RemindersPage({
                   {reminders.map((reminder) => (
                     <div key={reminder.id} className="flex items-center gap-3 rounded-[14px] p-2.5 transition hover:bg-[var(--surface)]">
                       <div className="flex flex-col items-center">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--panel)] text-emerald-500">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--panel)] text-[var(--income)]">
                           <CalendarClock className="h-4 w-4" />
                         </span>
                       </div>
@@ -6718,7 +6666,7 @@ function RemindersPage({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 shrink-0 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+                        className="h-7 w-7 shrink-0 text-[var(--expense)] hover:bg-rose-500/10 hover:text-[var(--expense)]"
                         onClick={() => remove(reminder)}
                         aria-label="Hapus reminder"
                       >
@@ -6737,12 +6685,12 @@ function RemindersPage({
                 {monthHolidays.length ? (
                   monthHolidays.map((holiday) => (
                     <div key={holiday.date} className="flex items-center gap-3 rounded-[14px] p-2.5 transition hover:bg-[var(--surface)]">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-rose-500/10 text-rose-500">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-rose-500/10 text-[var(--expense)]">
                         <Calendar className="h-4 w-4" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-[var(--foreground)]">{holiday.name}</p>
-                        <p className="text-xs font-mono text-rose-500 tabular-nums">
+                        <p className="text-xs font-mono text-[var(--expense)] tabular-nums">
                           {new Date(holiday.date).toLocaleDateString("id-ID", {
                             weekday: "long",
                             day: "numeric",
@@ -6801,63 +6749,8 @@ function RemindersPage({
             )}
           </div>
         </div>
-
-        <div className="min-w-0 rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)] xl:col-span-2 min-[1440px]:col-span-1">
-          <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] pb-3">
-            <div>
-              <h3 className="text-base font-semibold">Daftar Reminder</h3>
-              <p className="mt-1 text-xs text-[var(--muted)]">Semua pengingat grup aktif</p>
-            </div>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--income)]">{reminders.length}</span>
-          </div>
-
-          <div className="mt-3 grid max-h-[560px] gap-1 overflow-y-auto pr-1">
-            {loading && !reminders.length ? (
-              <div className="space-y-2">
-                <Skeleton className="h-16" />
-                <Skeleton className="h-16" />
-                <Skeleton className="h-16" />
-              </div>
-            ) : reminders.length ? (
-              sortedReminders.map((reminder) => (
-                <div key={`calendar-reminder-${reminder.id}`} className="group flex min-w-0 items-center gap-2 border-b border-[var(--line)] py-3 last:border-b-0">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                    <CalendarClock className="h-4 w-4" />
-                  </span>
-                  <button
-                    type="button"
-                    className="min-h-11 min-w-0 flex-1 rounded-[8px] px-1 text-left outline-none transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-emerald-500"
-                    onClick={() => focusReminder(reminder)}
-                    aria-label={`Buka reminder ${reminder.remind_text} di kalender`}
-                  >
-                    <p className="truncate text-sm font-semibold">{reminder.remind_text}</p>
-                    <p className="mt-1 truncate text-[11px] text-[var(--muted)]">
-                      {formatReminderTypeLabel(reminder.remind_type)} · {formatReminderScheduleValue(reminder.remind_type, reminder.remind_value)}
-                    </p>
-                  </button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-11 w-11 shrink-0 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
-                    onClick={() => remove(reminder)}
-                    aria-label={`Hapus reminder ${reminder.remind_text}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))
-            ) : (
-              <div className="py-10 text-center">
-                <CalendarClock className="mx-auto h-6 w-6 text-[var(--muted)]" />
-                <p className="mt-3 text-sm font-semibold">Belum ada reminder</p>
-                <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Reminder baru akan langsung muncul di kolom ini.</p>
-              </div>
-            )}
-          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 }
@@ -7003,22 +6896,22 @@ function CommandsPage({
   return (
     <div className="space-y-4">
       <PageIntro
-        title="Command"
-        description="Kelola respon otomatis WhatsApp"
+        title="Otomasi"
+        description="Balasan otomatis saat anggota mengirim kata kunci"
         action={
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4" />
-                Command Baru
+                Balasan Baru
               </Button>
             </SheetTrigger>
             <SheetContent>
-              <SheetTitle>Command Baru</SheetTitle>
+              <SheetTitle>Balasan Baru</SheetTitle>
               <form onSubmit={add} className="mt-5 space-y-3">
-                <Input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Keyword, contoh: /kas" required />
+                <Input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Kata kunci, contoh: /kas" required />
                 <Textarea value={response} onChange={(event) => setResponse(event.target.value)} placeholder="Respon otomatis" required />
-                <Button className="w-full" disabled={saving}>{saving ? "Menyimpan..." : "Simpan Command"}</Button>
+                <Button className="w-full" disabled={saving}>{saving ? "Menyimpan..." : "Simpan Balasan"}</Button>
               </form>
             </SheetContent>
           </Sheet>
@@ -7027,9 +6920,9 @@ function CommandsPage({
 
       <Sheet open={Boolean(editCommand)} onOpenChange={(isOpen) => { if (!isOpen) setEditCommand(null); }}>
         <SheetContent>
-          <SheetTitle>Edit Command</SheetTitle>
+          <SheetTitle>Edit Balasan</SheetTitle>
           <form onSubmit={saveEdit} className="mt-5 space-y-3">
-            <Input value={editKeyword} onChange={(event) => setEditKeyword(event.target.value)} placeholder="Keyword" required />
+            <Input value={editKeyword} onChange={(event) => setEditKeyword(event.target.value)} placeholder="Kata kunci" required />
             <Textarea value={editResponse} onChange={(event) => setEditResponse(event.target.value)} placeholder="Respon otomatis" required />
             <Button className="w-full" disabled={saving}>{saving ? "Menyimpan..." : "Simpan Perubahan"}</Button>
           </form>
@@ -7038,7 +6931,7 @@ function CommandsPage({
 
       <label className="relative block max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[var(--muted)]" />
-        <Input className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari command" />
+        <Input className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari kata kunci atau balasan" />
       </label>
       <div>
         {loading && !commands.length ? (
@@ -7046,15 +6939,15 @@ function CommandsPage({
         ) : visibleCommands.length ? (
           <StaggerContainer className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" delay={0.1} stagger={0.07}>
             {visibleCommands.map((command) => (
-              <div key={command.id} className="flex flex-col justify-between rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
+              <div key={command.id} className="flex h-full flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--card)] p-4 shadow-[var(--soft-shadow)]">
                 <div>
-                  <p className="font-mono text-sm font-semibold text-emerald-500">{command.keyword}</p>
-                  <div className="mt-3 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] p-3">
-                    <p className="line-clamp-4 text-sm">{command.response}</p>
+                  <p className="truncate text-base font-semibold">{command.keyword}</p>
+                  <div className="mt-1.5">
+                    <p className="line-clamp-4 text-sm text-[var(--muted)]">{command.response}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--line)]/50 pt-2">
-                  <span className="text-xs text-[var(--muted)]">Text response</span>
+                  <span className="text-xs text-[var(--muted)]">Balasan teks</span>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
@@ -7068,7 +6961,7 @@ function CommandsPage({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+                      className="h-8 w-8 text-[var(--expense)] hover:bg-rose-500/10 hover:text-[var(--expense)]"
                       onClick={() => remove(command)}
                       aria-label="Hapus command"
                     >
@@ -7080,7 +6973,7 @@ function CommandsPage({
             ))}
           </StaggerContainer>
         ) : (
-          <EmptyState title="Command kosong" description="Buat trigger respon otomatis untuk grup WhatsApp." />
+          <EmptyState title="Belum ada balasan otomatis" description="Buat kata kunci yang dijawab bot secara otomatis di grup." />
         )}
       </div>
     </div>
@@ -7233,13 +7126,13 @@ function SettingToggle({
   return (
     <label className="flex min-h-12 items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-medium">
       <span className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-emerald-500" />
+        <Icon className="h-4 w-4 text-[var(--income)]" />
         {title}
       </span>
       <span
         className={cn(
           "relative h-6 w-11 rounded-full border border-[var(--line)] transition",
-          enabled ? "bg-[#0D3A23]" : "bg-[var(--panel)]",
+          enabled ? "bg-[var(--button)]" : "bg-[var(--muted-2)]",
         )}
       >
         <input
@@ -7986,14 +7879,14 @@ function SettingsPage({
   if (loading) return <Skeleton className="h-96" />;
 
   const settingSections = [
-    { key: "profile", label: "Profile", icon: Users },
-    { key: "notifications", label: "Notifications", icon: Bell },
-    { key: "appearance", label: "Appearance", icon: Sun },
-    { key: "rental", label: "Rental", icon: WalletCards },
-    { key: "group", label: "Group", icon: Users },
-    { key: "location", label: "Location & Services", icon: MapPin },
+    { key: "profile", label: "Profil", icon: Users },
+    { key: "notifications", label: "Notifikasi", icon: Bell },
+    { key: "appearance", label: "Tampilan", icon: Sun },
+    { key: "rental", label: "Sewa", icon: WalletCards },
+    { key: "group", label: "Grup", icon: Users },
+    { key: "location", label: "Lokasi & Layanan", icon: MapPin },
     { key: "bot", label: "Bot", icon: Bot },
-    { key: "security", label: "Security", icon: ShieldCheck },
+    { key: "security", label: "Keamanan", icon: ShieldCheck },
   ] as const;
   const profileInitials = (profileName || profileEmail || "BU")
     .split(/\s+/)
@@ -8005,13 +7898,13 @@ function SettingsPage({
   return (
     <div className="space-y-4">
       <PageIntro
-        title="Settings"
-        description="Your profile, notifications and how BotUang looks."
+        title="Pengaturan"
+        description="Profil, notifikasi, tampilan, dan layanan grup"
       />
       <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav
           className="flex gap-1 overflow-x-auto rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-2 shadow-[var(--soft-shadow)] lg:sticky lg:top-24 lg:grid lg:self-start lg:overflow-visible"
-          aria-label="Settings sections"
+          aria-label="Bagian pengaturan"
         >
           {settingSections.map((section) => {
             const Icon = section.icon;
@@ -8064,16 +7957,16 @@ function SettingsPage({
                 {profileInitials || "BU"}
               </span>
               <div className="min-w-0">
-                <h2 className="text-xl font-semibold tracking-tight">Profile</h2>
+                <h2 className="text-xl font-semibold tracking-tight">Profil</h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
-                  This is how your identity appears across the BotUang workspace.
+                  Identitas Anda di dashboard BotUang.
                 </p>
               </div>
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-sm font-medium">
-                Full name
+                Nama lengkap
                 <Input
                   value={profileName}
                   onChange={(event) => setProfileName(event.target.value)}
@@ -8093,11 +7986,11 @@ function SettingsPage({
                 />
               </label>
               <label className="grid gap-2 text-sm font-medium">
-                Role
+                Peran
                 <Input value={role === "owner" ? "Owner" : "Admin"} readOnly disabled />
               </label>
               <label className="grid gap-2 text-sm font-medium">
-                Time zone
+                Zona waktu
                 <select
                   value={profileTimezone}
                   onChange={(event) => setProfileTimezone(event.target.value)}
@@ -8115,17 +8008,17 @@ function SettingsPage({
                   onChange={(event) => setProfileBio(event.target.value)}
                   rows={3}
                   maxLength={200}
-                  placeholder="Tell your team a little about yourself."
+                  placeholder="Ceritakan sedikit tentang Anda."
                 />
               </label>
             </div>
 
             <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[var(--line)] pt-5 sm:flex-row sm:justify-end">
               <Button type="button" variant="outline" onClick={resetProfile}>
-                Discard
+                Batalkan
               </Button>
               <Button type="submit" disabled={savingProfile}>
-                {savingProfile ? "Saving..." : "Save changes"}
+                {savingProfile ? "Menyimpan..." : "Simpan Perubahan"}
               </Button>
             </div>
           </form>
@@ -8134,36 +8027,36 @@ function SettingsPage({
 
       {settingsSection === "notifications" ? (
         <section className={cn(settingsPanelClass, "p-5 sm:p-7")}>
-          <h2 className="text-xl font-semibold tracking-tight">Notifications</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Notifikasi</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Choose which dashboard updates should reach you.
+            Pilih pembaruan yang ingin Anda terima.
           </p>
           <ul className="mt-4">
             {[
               {
                 key: "taskAssigned" as const,
-                title: "Task assigned to me",
-                description: "When a group task is assigned to your profile.",
+                title: "Tugas untuk saya",
+                description: "Saat tugas grup diberikan kepada Anda.",
               },
               {
                 key: "reminderDue" as const,
-                title: "Reminder schedule",
-                description: "Upcoming reminders and due tasks from the active group.",
+                title: "Jadwal pengingat",
+                description: "Pengingat dan tenggat tugas grup aktif.",
               },
               {
                 key: "rentalUpdates" as const,
-                title: "Rental updates",
-                description: "Payment request decisions and rental expiry warnings.",
+                title: "Info sewa",
+                description: "Hasil pengajuan pembayaran dan peringatan masa sewa.",
               },
               {
                 key: "weeklySummary" as const,
-                title: "Weekly financial summary",
-                description: "A weekly digest of group income, expenses, and balance.",
+                title: "Ringkasan mingguan",
+                description: "Pemasukan, pengeluaran, dan saldo grup setiap minggu.",
               },
               {
                 key: "productUpdates" as const,
-                title: "Product updates",
-                description: "Important changes to BotUang features and integrations.",
+                title: "Kabar produk",
+                description: "Perubahan penting pada fitur BotUang.",
               },
             ].map((item) => (
               <PreferenceSwitch
@@ -8182,19 +8075,19 @@ function SettingsPage({
 
       {settingsSection === "appearance" ? (
         <section className={cn(settingsPanelClass, "p-5 sm:p-7")}>
-          <h2 className="text-xl font-semibold tracking-tight">Appearance</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Tampilan</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Choose how BotUang looks on this device.
+            Atur tampilan BotUang di perangkat ini.
           </p>
 
           <fieldset className="mt-7">
-            <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-              Theme
+            <legend className="text-sm font-semibold">
+              Tema
             </legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {[
-                { value: "light" as const, label: "Light", icon: Sun },
-                { value: "dark" as const, label: "Dark", icon: Moon },
+                { value: "light" as const, label: "Terang", icon: Sun },
+                { value: "dark" as const, label: "Gelap", icon: Moon },
               ].map((option) => {
                 const Icon = option.icon;
                 const selected = theme === option.value;
@@ -8228,13 +8121,13 @@ function SettingsPage({
           </fieldset>
 
           <fieldset className="mt-7 border-t border-[var(--line)] pt-6">
-            <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-              Week starts on
+            <legend className="text-sm font-semibold">
+              Awal minggu
             </legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {[
-                { value: "sunday" as const, label: "Sunday" },
-                { value: "monday" as const, label: "Monday" },
+                { value: "sunday" as const, label: "Minggu" },
+                { value: "monday" as const, label: "Senin" },
               ].map((option) => (
                 <label key={option.value} className="cursor-pointer">
                   <input
@@ -8259,7 +8152,7 @@ function SettingsPage({
       <section className={settingsPanelClass}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-semibold">Rental Status</h2>
+            <h2 className="font-semibold">Status Sewa</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">{rental?.group_name ?? "Grup WhatsApp"}</p>
           </div>
           <Badge tone={rental?.is_active ? "income" : "warning"}>
@@ -8275,11 +8168,11 @@ function SettingsPage({
         </div>
 
         <form onSubmit={requestExtension} className="mt-5 space-y-3">
-          <h3 className="font-semibold">Request Perpanjangan</h3>
+          <h3 className="font-semibold">Ajukan Perpanjangan</h3>
           {qrisPreviewUrl ? (
             <div className={settingsSubPanelClass}>
               <div className="mb-3 flex items-center gap-2">
-                <QrCode className="h-5 w-5 text-emerald-500" />
+                <QrCode className="h-5 w-5 text-[var(--income)]" />
                 <p className="font-semibold">QRIS Owner</p>
               </div>
               <RevealImage delay={0.1}>
@@ -8300,19 +8193,19 @@ function SettingsPage({
           )}
           <Input value={months} onChange={(event) => setMonths(event.target.value)} type="number" min="1" placeholder="Jumlah bulan" />
           <ImageDropzone
-            label="Upload Bukti Pembayaran"
-            description="Drag and drop bukti transfer ke sini atau klik untuk memilih gambar."
+            label="Unggah Bukti Pembayaran"
+            description="Tarik bukti transfer ke sini atau klik untuk memilih gambar."
             file={proof}
             onFileChange={setProof}
           />
-          <Button className="w-full">Kirim Request</Button>
+          <Button className="w-full">Kirim Pengajuan</Button>
         </form>
       </section>
       ) : null}
 
       {settingsSection === "group" ? (
         <section className={settingsPanelClass}>
-          <h2 className="font-semibold">Group Settings</h2>
+          <h2 className="font-semibold">Pengaturan Grup</h2>
           <form onSubmit={saveSettings} className="mt-4 space-y-3">
             <Textarea value={header} onChange={(event) => setFormField("header", event.target.value)} placeholder="Header teks laporan grup" />
             <Input
@@ -8320,19 +8213,19 @@ function SettingsPage({
               onChange={(event) => setFormField("spreadsheetUrl", event.target.value)}
               placeholder="Link Google Sheets / spreadsheet"
             />
-            <Button className="w-full">Simpan Setting</Button>
+            <Button className="w-full">Simpan Pengaturan</Button>
           </form>
         </section>
       ) : null}
 
       {settingsSection === "location" ? (
         <section className={settingsPanelClass}>
-          <h2 className="font-semibold">Location & Services</h2>
+          <h2 className="font-semibold">Lokasi & Layanan</h2>
           <form onSubmit={saveSettings} className="mt-4 space-y-3">
             <div className={settingsSubPanelClass}>
               <p className="text-sm font-semibold">Lokasi Grup</p>
               <p className="mt-1 text-xs text-[var(--muted)]">
-                Lokasi ini dipakai bersama untuk Weather, Azan, dan Peringatan Darurat.
+                Lokasi ini dipakai bersama untuk cuaca, azan, dan peringatan darurat.
               </p>
               <div className="mt-3 grid gap-2">
                 <Input
@@ -8376,7 +8269,7 @@ function SettingsPage({
                     disabled={locating}
                   >
                     <MapPin className="h-4 w-4" />
-                    {locating ? "Mengambil lokasi..." : "Share lokasi"}
+                    {locating ? "Mengambil lokasi..." : "Pakai lokasi saya"}
                   </Button>
                 </div>
               </div>
@@ -8384,7 +8277,7 @@ function SettingsPage({
 
             <SettingToggle
               icon={CloudSun}
-              title="Weather"
+              title="Info cuaca"
               enabled={weatherEnabled}
               onEnabledChange={(value) => setFormField("weatherEnabled", value)}
             />
@@ -8516,7 +8409,7 @@ function SettingsPage({
                       {prayerStatusLoading ? "Mengaktifkan..." : "Aktifkan & Cek Jadwal"}
                     </Button>
                     <Button type="button" variant="secondary" onClick={sendPrayerTest} disabled={testSending}>
-                      {testSending ? "Mengirim..." : "Kirim Test Reminder"}
+                      {testSending ? "Mengirim..." : "Kirim Uji Coba"}
                     </Button>
                   </div>
                 </div>
@@ -8547,21 +8440,21 @@ function SettingsPage({
           <form onSubmit={saveSettings} className="mt-4 space-y-3">
             <SettingToggle
               icon={Bot}
-              title="Typo correction"
+              title="Koreksi salah ketik"
               enabled={typoEnabled}
               onEnabledChange={(value) => setFormField("typoEnabled", value)}
             />
-            <Button className="w-full">Simpan Setting</Button>
+            <Button className="w-full">Simpan Pengaturan</Button>
           </form>
         </section>
       ) : null}
 
       {settingsSection === "security" ? (
         <section className={settingsPanelClass}>
-          <h2 className="font-semibold">Change PIN</h2>
+          <h2 className="font-semibold">Ganti PIN</h2>
           <form onSubmit={changePin} className="mt-4 space-y-3">
             <Input value={newPin} onChange={(event) => setNewPin(event.target.value)} inputMode="numeric" type="password" placeholder="PIN baru" />
-            <Button className="w-full" variant="secondary">Update PIN</Button>
+            <Button className="w-full" variant="secondary">Simpan PIN</Button>
           </form>
         </section>
       ) : null}
