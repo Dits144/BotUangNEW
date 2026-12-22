@@ -7,7 +7,7 @@ export const SUPABASE_ANON_KEY =
 
 export const DEFAULT_BOT_API_URL = "https://api.dashboardits.tech";
 export const BOT_API_URL = process.env.BOT_API_URL ?? DEFAULT_BOT_API_URL;
-export const BOT_API_TOKEN = process.env.BOT_API_TOKEN ?? "KunciRahasiaBotUangSaya12345";
+export const BOT_API_TOKEN = process.env.BOT_API_TOKEN ?? "";
 
 export const TRUSTED_BOT_API_ORIGINS = [DEFAULT_BOT_API_URL];
 
